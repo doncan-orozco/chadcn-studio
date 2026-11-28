@@ -27,8 +27,8 @@ class Themes::Presenter::GroupTest < ActiveSupport::TestCase
     row = Themes::Presenter::Group.new(@theme, key: "brand").rows.find { |candidate| candidate.name == "--primary" }
 
     assert_equal "Brand color", row.label
-    assert_equal Themes::Oklch.parse(@theme.light["primary"]).to_hex, row.light_hex
-    assert_equal Themes::Oklch.parse(@theme.dark["primary"]).to_hex, row.dark_hex
+    assert_equal Themes::Oklch.parse(@theme.light["primary"]).to_hex, row.light_readable
+    assert_equal Themes::Oklch.parse(@theme.dark["primary"]).to_hex, row.dark_readable
   end
 
   test "the brand variables are the ones the brand group lists" do

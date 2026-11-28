@@ -18,7 +18,7 @@ class Themes::Presenter::Variable < Core::Presenter::Base
 
   private_constant :LABELS, :SURFACE_NAMES, :SAME_AS_LIGHT
 
-  Row = Data.define(:name, :label, :light, :light_style, :light_hex, :dark, :dark_style, :dark_hex)
+  Row = Data.define(:name, :label, :light, :light_style, :light_readable, :dark, :dark_style, :dark_readable)
 
   # "Card text" for card-foreground, "Chart color 3" for chart-3; the CSS name when nothing better is known.
   def self.label(variable)
@@ -36,27 +36,31 @@ class Themes::Presenter::Variable < Core::Presenter::Base
 
   # The hex a person would type for an oklch value; nil when hex cannot say it (translucent, or not a color such as a radius).
   def self.hex(value)
-    color = Themes::Oklch.parse(value)
-    color.alpha ? nil : color.to_hex
+    color = color(value)
+    color.to_hex if color && !color.alpha
+  end
+
+  # The parsed color of a value; nil when it is not a color (a radius).
+  def self.color(value)
+    Themes::Oklch.parse(value)
   rescue Themes::Oklch::Invalid
     nil
   end
+  private_class_method :color
 
   # What a person who works in hex reads for a value: the hex, with the opacity beside it when the color is translucent
   # ("#ffffff at 10% opacity"); nil when the value is not a color (a radius).
   def self.readable(value)
-    color = Themes::Oklch.parse(value)
+    color = color(value) or return
     color.alpha ? "#{color.to_hex} at #{format('%g', color.alpha.round(1))}% opacity" : color.to_hex
-  rescue Themes::Oklch::Invalid
-    nil
   end
 
   # One row per variable, in the order given.
   def rows(variables) = variables.map { |variable| row(variable) }
 
   def row(variable)
-    Row.new(name: "--#{variable}", label: self.class.label(variable), light: light[variable], light_style: swatch(light[variable]), light_hex: self.class.readable(light[variable]),
-            dark: dark[variable] || SAME_AS_LIGHT, dark_style: swatch(dark[variable]), dark_hex: self.class.readable(dark[variable]))
+    Row.new(name: "--#{variable}", label: self.class.label(variable), light: light[variable], light_style: swatch(light[variable]), light_readable: self.class.readable(light[variable]),
+            dark: dark[variable] || SAME_AS_LIGHT, dark_style: swatch(dark[variable]), dark_readable: self.class.readable(dark[variable]))
   end
 
   private

@@ -17,8 +17,8 @@ class Themes::Presenter::ShowTest < ActiveSupport::TestCase
     radius = @show.sections.flat_map(&:rows).find { |row| row.name == "--radius" }
 
     assert_equal "Brand color", primary.label
-    assert_equal Themes::Oklch.parse(themes(:zinc).light["primary"]).to_hex, primary.light_hex
-    assert_nil radius.light_hex
+    assert_equal Themes::Oklch.parse(themes(:zinc).light["primary"]).to_hex, primary.light_readable
+    assert_nil radius.light_readable
   end
 
   test "one row per variable, radius has no swatch" do

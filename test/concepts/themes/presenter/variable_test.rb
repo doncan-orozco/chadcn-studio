@@ -27,8 +27,8 @@ class Themes::Presenter::VariableTest < ActiveSupport::TestCase
     row = Themes::Presenter::Variable.new(theme).row("primary")
 
     assert_equal [ "--primary", "Brand color" ], [ row.name, row.label ]
-    assert_equal Themes::Oklch.parse(theme.light["primary"]).to_hex, row.light_hex
-    assert_equal Themes::Oklch.parse(theme.dark["primary"]).to_hex, row.dark_hex
+    assert_equal Themes::Oklch.parse(theme.light["primary"]).to_hex, row.light_readable
+    assert_equal Themes::Oklch.parse(theme.dark["primary"]).to_hex, row.dark_readable
     assert_equal "background-color: #{theme.dark['primary']}", row.dark_style
   end
 
@@ -43,6 +43,6 @@ class Themes::Presenter::VariableTest < ActiveSupport::TestCase
     assert_equal theme.light["radius"], row.light
     assert_equal "Same as light", row.dark
     assert_nil row.dark_style
-    assert_nil row.dark_hex
+    assert_nil row.dark_readable
   end
 end

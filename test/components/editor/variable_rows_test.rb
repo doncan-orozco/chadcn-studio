@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Components::Editor::VariableRowsTest < ActiveSupport::TestCase
-  Row = Struct.new(:name, :label, :light, :dark, :light_style, :dark_style, :light_hex, :dark_hex, keyword_init: true)
+  Row = Struct.new(:name, :label, :light, :dark, :light_style, :dark_style, :light_readable, :dark_readable, keyword_init: true)
 
   LIGHT = "oklch(0.488 0.243 264.376)"
   DARK = "oklch(0.62 0.2 264)"
@@ -41,7 +41,7 @@ class Components::Editor::VariableRowsTest < ActiveSupport::TestCase
   end
 
   test "a value that is not a color shows as stored" do
-    page = render_rows(row(light: "0.625rem", dark: "Same as light", light_hex: nil, dark_hex: nil))
+    page = render_rows(row(light: "0.625rem", dark: "Same as light", light_readable: nil, dark_readable: nil))
 
     assert_equal "0.625rem", page.find("[data-value=light]").text
     assert_equal "Same as light", page.find("[data-value=dark]").text
@@ -51,7 +51,7 @@ class Components::Editor::VariableRowsTest < ActiveSupport::TestCase
 
   def row(**overrides)
     Row.new(name: "--primary", label: "Brand color", light: LIGHT, dark: DARK, light_style: "background-color: #{LIGHT}", dark_style: "background-color: #{DARK}",
-            light_hex: "#1d4ed8", dark_hex: "#60a5fa", **overrides)
+            light_readable: "#1d4ed8", dark_readable: "#60a5fa", **overrides)
   end
 
   def render_rows(*rows)
