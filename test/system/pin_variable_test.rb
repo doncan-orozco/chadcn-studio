@@ -13,7 +13,7 @@ class PinVariableTest < ApplicationSystemTestCase
   test "Surfaces points to Advanced and the button opens it" do
     find(:testid, "group-surfaces").click
 
-    assert_text "To set one exactly, use Advanced"
+    assert_text "For an exact color, such as a border, use Advanced"
     within(:testid, "group-surfaces-panel") { click_on "Open Advanced" }
 
     assert_selector :testid, "group-advanced-panel"

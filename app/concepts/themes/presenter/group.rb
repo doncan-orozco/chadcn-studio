@@ -16,11 +16,11 @@ class Themes::Presenter::Group < Core::Presenter::Base
 
   DEFINITIONS = {
     "brand" => { label: "Brand color", description: "Pick the primary color; the rest of the palette follows.", variables: BRAND },
-    "surfaces" => { label: "Backgrounds, cards and text", description: "Page and card backgrounds, borders and the text on them.", variables: SURFACES },
+    "surfaces" => { label: "Backgrounds, cards and text", description: "Tint the page, card and border colors.", variables: SURFACES },
     "radius" => { label: "Radius", description: "How round corners are.", variables: RADIUS },
     "charts" => { label: "Charts", description: "The five chart colors.", variables: CHARTS },
     "sidebar" => { label: "Sidebar", description: "The sidebar mirror of the palette.", variables: SIDEBAR },
-    "advanced" => { label: "Advanced", description: "Pin a single variable; the others keep following the rule.", variables: PINNED_FIRST + (COLORS - PINNED_FIRST) + RADIUS }
+    "advanced" => { label: "Advanced", description: "Set an exact color by hex; the others keep following the rule.", variables: PINNED_FIRST + (COLORS - PINNED_FIRST) + RADIUS }
   }.freeze
   KEYS = DEFINITIONS.keys.freeze
 
