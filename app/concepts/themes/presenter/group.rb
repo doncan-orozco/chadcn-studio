@@ -76,7 +76,7 @@ class Themes::Presenter::Group < Core::Presenter::Base
     case key
     when "brand" then color_name
     when "radius" then light["radius"].to_s
-    when "advanced" then override_count.zero? ? "Set one color by hex" : "#{override_count} overridden"
+    when "advanced" then override_count.zero? ? "Set a border or any color by hex" : "#{override_count} overridden"
     else SUMMARIES.fetch(key)
     end
   end

@@ -120,7 +120,7 @@ class Themes::Presenter::GroupTest < ActiveSupport::TestCase
   end
 
   test "without overrides the advanced summary says what the group is for" do
-    assert_equal "Set one color by hex", Themes::Presenter::Group.new(@theme, key: "advanced").summary
+    assert_equal "Set a border or any color by hex", Themes::Presenter::Group.new(@theme, key: "advanced").summary
   end
 
   test "advanced lists primary, border and ring first, then the rest, radius last" do

@@ -23,7 +23,7 @@ class PinVariableTest < ApplicationSystemTestCase
   end
 
   test "Advanced lists primary, border and ring first and the sublabel says what it is for" do
-    assert_selector "#summary-advanced", text: "Set one color by hex"
+    assert_selector "#summary-advanced", text: "Set a border or any color by hex"
     find(:testid, "group-advanced").click
 
     assert_equal %w[primary border ring], all(:testid, "override-row", visible: :visible).first(3).map { |row| row["data-variable"] }
