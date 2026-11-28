@@ -14,9 +14,16 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
   test "read-only groups link to Advanced; brand, radius and advanced do not" do
     html = ->(key) { render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: key)) }
 
-    assert_includes html.("surfaces"), "To set one exactly, use Advanced"
+    assert_includes html.("surfaces"), "For an exact color, such as a border, use Advanced"
     assert_includes html.("surfaces"), 'data-editor--panel-link-trigger-id-value="group-advanced-trigger"'
     %w[brand radius advanced].each { |key| refute_includes html.(key), "editor--panel-link", key }
+  end
+
+  test "Backgrounds offers Advanced above the tint slider, once" do
+    html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "surfaces"))
+
+    assert_operator html.index("Open Advanced"), :<, html.index("Neutral tint")
+    assert_equal 1, html.scan("Open Advanced").size
   end
 
   test "the inline brand group tells what Save does after the live changes" do

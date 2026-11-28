@@ -13,7 +13,7 @@ class PinVariableTest < ApplicationSystemTestCase
   test "Surfaces points to Advanced and the button opens it" do
     find(:testid, "group-surfaces").click
 
-    assert_text "To set one exactly, use Advanced"
+    assert_text "For an exact color, such as a border, use Advanced"
     within(:testid, "group-surfaces-panel") { click_on "Open Advanced" }
 
     assert_selector :testid, "group-advanced-panel"
@@ -23,7 +23,7 @@ class PinVariableTest < ApplicationSystemTestCase
   end
 
   test "Advanced lists primary, border and ring first and the sublabel says what it is for" do
-    assert_selector "#summary-advanced", text: "Set one color by hex"
+    assert_selector "#summary-advanced", text: "Set a border or any color by hex"
     find(:testid, "group-advanced").click
 
     assert_equal %w[primary border ring], all(:testid, "override-row", visible: :visible).first(3).map { |row| row["data-variable"] }

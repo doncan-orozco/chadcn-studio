@@ -16,16 +16,16 @@ class Themes::Presenter::Group < Core::Presenter::Base
 
   DEFINITIONS = {
     "brand" => { label: "Brand color", description: "Pick the primary color; the rest of the palette follows.", variables: BRAND },
-    "surfaces" => { label: "Backgrounds, cards and text", description: "Page and card backgrounds, borders and the text on them.", variables: SURFACES },
+    "surfaces" => { label: "Backgrounds, cards and text", description: "Tint the page and card colors.", variables: SURFACES },
     "radius" => { label: "Radius", description: "How round corners are.", variables: RADIUS },
     "charts" => { label: "Charts", description: "The five chart colors.", variables: CHARTS },
     "sidebar" => { label: "Sidebar", description: "The sidebar mirror of the palette.", variables: SIDEBAR },
-    "advanced" => { label: "Advanced", description: "Pin a single variable; the others keep following the rule.", variables: PINNED_FIRST + (COLORS - PINNED_FIRST) + RADIUS }
+    "advanced" => { label: "Advanced", description: "Set an exact color by hex; the others keep following the rule.", variables: PINNED_FIRST + (COLORS - PINNED_FIRST) + RADIUS }
   }.freeze
   KEYS = DEFINITIONS.keys.freeze
 
   # What a collapsed group says, in the user's words: the brand color is named from the primary, the rest say what they change.
-  SUMMARIES = { "surfaces" => "Page, card and border colors", "charts" => "Five chart colors", "sidebar" => "Sidebar colors" }.freeze
+  SUMMARIES = { "surfaces" => "Tint page and card colors", "charts" => "Five chart colors", "sidebar" => "Sidebar colors" }.freeze
   # Upper bound of each hue name on the oklch wheel; pink also owns the wrap-around above the last bound.
   HUE_NAMES = [ [ 15, "pink" ], [ 40, "red" ], [ 75, "orange" ], [ 115, "yellow" ], [ 170, "green" ], [ 210, "teal" ], [ 275, "blue" ], [ 335, "purple" ] ].freeze
   GRAY_CHROMA = 0.03
@@ -76,7 +76,7 @@ class Themes::Presenter::Group < Core::Presenter::Base
     case key
     when "brand" then color_name
     when "radius" then light["radius"].to_s
-    when "advanced" then override_count.zero? ? "Set one color by hex" : "#{override_count} overridden"
+    when "advanced" then override_count.zero? ? "Set a border or any color by hex" : "#{override_count} overridden"
     else SUMMARIES.fetch(key)
     end
   end
