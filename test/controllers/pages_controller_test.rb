@@ -18,6 +18,30 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "home says describing is not set up in one muted line under Create theme while generation is off" do
+    key = ENV.delete("ANTHROPIC_API_KEY")
+    get root_path
+
+    assert_select "main p[role=status].text-muted-foreground", text: /not set up in this studio/, count: 1
+    assert_select "main a", text: "Describe a theme", count: 0
+    assert_select "main input, main [data-testid=generate]", count: 0
+    create = css_select("main a[href=?]", new_theme_path).first
+    note = css_select("main p[role=status]").first
+    assert_operator create.path <=> note.path, :<, 0, "the line follows Create theme"
+  ensure
+    ENV["ANTHROPIC_API_KEY"] = key if key
+  end
+
+  test "home says nothing about setup when generation is configured" do
+    GenerateThemeJob.client = FakeGenerationClient.new
+    get root_path
+
+    assert_select "main p[role=status]", count: 0
+    assert_select "main a", text: "Describe a theme"
+  ensure
+    GenerateThemeJob.client = nil
+  end
+
   test "home lists existing themes, each name linking to its editor" do
     get root_path
 
