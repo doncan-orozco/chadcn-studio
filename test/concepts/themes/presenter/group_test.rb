@@ -110,12 +110,12 @@ class Themes::Presenter::GroupTest < ActiveSupport::TestCase
   test "the other groups say what they change, not how many variables they hold" do
     summaries = %w[surfaces charts sidebar].map { |key| Themes::Presenter::Group.new(@theme, key: key).summary }
 
-    assert_equal [ "Tint page, card and border colors", "Five chart colors", "Sidebar colors" ], summaries
+    assert_equal [ "Tint page and card colors", "Five chart colors", "Sidebar colors" ], summaries
     summaries.each { |summary| refute_match(/variable|oklch/, summary) }
   end
 
   test "Backgrounds says it tints; Advanced says it sets an exact color" do
-    assert_equal "Tint the page, card and border colors.", Themes::Presenter::Group.new(@theme, key: "surfaces").description
+    assert_equal "Tint the page and card colors.", Themes::Presenter::Group.new(@theme, key: "surfaces").description
     assert_equal "Set an exact color by hex; the others keep following the rule.", Themes::Presenter::Group.new(@theme, key: "advanced").description
   end
 

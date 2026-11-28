@@ -16,7 +16,7 @@ class Themes::Presenter::Group < Core::Presenter::Base
 
   DEFINITIONS = {
     "brand" => { label: "Brand color", description: "Pick the primary color; the rest of the palette follows.", variables: BRAND },
-    "surfaces" => { label: "Backgrounds, cards and text", description: "Tint the page, card and border colors.", variables: SURFACES },
+    "surfaces" => { label: "Backgrounds, cards and text", description: "Tint the page and card colors.", variables: SURFACES },
     "radius" => { label: "Radius", description: "How round corners are.", variables: RADIUS },
     "charts" => { label: "Charts", description: "The five chart colors.", variables: CHARTS },
     "sidebar" => { label: "Sidebar", description: "The sidebar mirror of the palette.", variables: SIDEBAR },
@@ -25,7 +25,7 @@ class Themes::Presenter::Group < Core::Presenter::Base
   KEYS = DEFINITIONS.keys.freeze
 
   # What a collapsed group says, in the user's words: the brand color is named from the primary, the rest say what they change.
-  SUMMARIES = { "surfaces" => "Tint page, card and border colors", "charts" => "Five chart colors", "sidebar" => "Sidebar colors" }.freeze
+  SUMMARIES = { "surfaces" => "Tint page and card colors", "charts" => "Five chart colors", "sidebar" => "Sidebar colors" }.freeze
   # Upper bound of each hue name on the oklch wheel; pink also owns the wrap-around above the last bound.
   HUE_NAMES = [ [ 15, "pink" ], [ 40, "red" ], [ 75, "orange" ], [ 115, "yellow" ], [ 170, "green" ], [ 210, "teal" ], [ 275, "blue" ], [ 335, "purple" ] ].freeze
   GRAY_CHROMA = 0.03
