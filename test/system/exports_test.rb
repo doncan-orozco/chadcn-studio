@@ -109,8 +109,10 @@ class ExportsTest < ApplicationSystemTestCase
     assert_equal "Download theme.css", link.text
     assert_equal "theme.css", link[:download]
     assert_no_selector :testid, "download-css-status", text: "Downloaded", visible: :all
+    assert_no_selector :testid, "download-next"
     link.click
 
+    assert_selector :testid, "download-next", text: "app/assets/tailwind/theme/theme.css"
     assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
     click_on "Copy"
 
@@ -133,6 +135,7 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_selector :testid, "download-css"
     assert_no_selector :testid, "download-css-status", text: "Downloaded", visible: :all
+    assert_no_selector :testid, "download-next"
   end
 
   test "unpublishing takes the theme off its URL" do

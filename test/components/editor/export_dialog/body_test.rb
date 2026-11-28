@@ -36,6 +36,18 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_match(/unpublish it at any time/, text)
   end
 
+  test "what to do with the downloaded file is written under the downloads and stays hidden until a download" do
+    published = render_body(themes(:slate)).at_css("[data-testid=download-next]")
+    draft = render_body(themes(:zinc)).at_css("[data-testid=download-next]")
+
+    assert published.key?("hidden")
+    assert_includes published.text, "app/assets/tailwind/theme/theme.css"
+    assert_includes published.text, "in your app's folder"
+    assert draft.key?("hidden")
+    assert_includes draft.text, "app/assets/tailwind/theme/theme.css"
+    assert_not_includes draft.text, "folder"
+  end
+
   test "a published theme shows a Published badge and an Unpublish form for the dialog" do
     html = render_body(themes(:slate))
     form = html.at_css("[data-testid=export-unpublish-form]")
