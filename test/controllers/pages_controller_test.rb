@@ -24,10 +24,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "main p[role=status].text-muted-foreground", text: /not set up in this studio/, count: 1
     assert_select "main a", text: "Describe a theme", count: 0
-    assert_select "main input, main [data-testid=generate]", count: 0
-    create = css_select("main a[href=?]", new_theme_path).first
-    note = css_select("main p[role=status]").first
-    assert_operator create.path <=> note.path, :<, 0, "the line follows Create theme"
+    assert_select "main #generation-prompt, main [data-testid=generate]", count: 0
+    create = css_select("main a[href=\"#{new_theme_path}\"]").first
+
+    assert_equal "status", create.parent.next_element["role"], "the line follows the row that holds Create theme"
   ensure
     ENV["ANTHROPIC_API_KEY"] = key if key
   end

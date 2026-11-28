@@ -64,7 +64,7 @@ class ThemesControllerTest < ActionDispatch::IntegrationTest
     key = ENV.delete("ANTHROPIC_API_KEY")
     get new_theme_path
 
-    assert_select "h1 + p#generation_status[role=status].text-muted-foreground", text: /not set up in this studio.*ANTHROPIC_API_KEY/
+    assert_select "h1 + p[role=status].text-muted-foreground", text: /not set up in this studio.*ANTHROPIC_API_KEY/
     assert_select "#describe", count: 0
     assert_select "[role=alert], [data-slot=alert]", count: 0
     assert_select "form[data-testid=generation-form], [data-testid=generate], #generation-prompt", count: 0

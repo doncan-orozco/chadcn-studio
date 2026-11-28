@@ -38,9 +38,10 @@ class Generations::Presenter::Intake < Core::Presenter::Base
 
   def prompt_placeholder = Generations::Presenter::Panel::PROMPT_PLACEHOLDER
 
-  def status
-    return Generations::Presenter::Status.new(Generation.new, failure: :not_configured) unless @configured
-
-    @status
+  # The line New theme shows under its h1 in place of the form when the studio cannot generate; nil otherwise.
+  def setup_note
+    Generations::Presenter::Status.setup_note unless configured?
   end
+
+  attr_reader :status
 end

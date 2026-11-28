@@ -7,7 +7,6 @@ class Components::Editor::SetupNoteTest < ActiveSupport::TestCase
     assert_equal "Not set up.", line.text.strip
     assert_equal "status", line["role"]
     assert_includes line["class"].split, "text-muted-foreground"
-    assert_equal "generation_status", line["id"]
   end
 
   test "renders nothing without a text" do
