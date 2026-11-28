@@ -11,6 +11,12 @@ class Themes::Presenter::VariableTest < ActiveSupport::TestCase
     assert_equal "not-a-variable", Themes::Presenter::Variable.label("not-a-variable")
   end
 
+  test "readable is the hex, with the opacity beside a translucent color, and nil for what is not a color" do
+    assert_equal "#ffffff", Themes::Presenter::Variable.readable("oklch(1 0 0)")
+    assert_equal "#ffffff at 10% opacity", Themes::Presenter::Variable.readable("oklch(1 0 0 / 10%)")
+    assert_nil Themes::Presenter::Variable.readable("0.625rem")
+  end
+
   test "a value that is not a color has no hex" do
     assert_nil Themes::Presenter::Variable.hex("0.625rem")
     assert_nil Themes::Presenter::Variable.hex("oklch(1 0 0 / 10%)")

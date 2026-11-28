@@ -37,8 +37,8 @@ class Themes::Presenter::Group < Core::Presenter::Base
   Override = Data.define(:mode, :name, :label, :derived, :value, :style, :field_name, :field_id) do
     def overridden? = value.present?
 
-    # The derived value in the hex a person would type; the oklch string when hex cannot say it (translucent, or not a color).
-    def placeholder = Themes::Presenter::Variable.hex(derived) || derived
+    # The derived value as a person who works in hex reads it: the hex, with its opacity when translucent; the stored value when it is not a color.
+    def placeholder = Themes::Presenter::Variable.readable(derived) || derived
   end
 
   # The sidebar entry that opens a group's panel; links between panels name it.

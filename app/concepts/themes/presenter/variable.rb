@@ -42,12 +42,21 @@ class Themes::Presenter::Variable < Core::Presenter::Base
     nil
   end
 
+  # What a person who works in hex reads for a value: the hex, with the opacity beside it when the color is translucent
+  # ("#ffffff at 10% opacity"); nil when the value is not a color (a radius).
+  def self.readable(value)
+    color = Themes::Oklch.parse(value)
+    color.alpha ? "#{color.to_hex} at #{format('%g', color.alpha.round(1))}% opacity" : color.to_hex
+  rescue Themes::Oklch::Invalid
+    nil
+  end
+
   # One row per variable, in the order given.
   def rows(variables) = variables.map { |variable| row(variable) }
 
   def row(variable)
-    Row.new(name: "--#{variable}", label: self.class.label(variable), light: light[variable], light_style: swatch(light[variable]), light_hex: self.class.hex(light[variable]),
-            dark: dark[variable] || SAME_AS_LIGHT, dark_style: swatch(dark[variable]), dark_hex: self.class.hex(dark[variable]))
+    Row.new(name: "--#{variable}", label: self.class.label(variable), light: light[variable], light_style: swatch(light[variable]), light_hex: self.class.readable(light[variable]),
+            dark: dark[variable] || SAME_AS_LIGHT, dark_style: swatch(dark[variable]), dark_hex: self.class.readable(dark[variable]))
   end
 
   private

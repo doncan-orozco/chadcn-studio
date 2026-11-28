@@ -215,8 +215,9 @@ class EditorTest < ApplicationSystemTestCase
     open_group "brand"
     row = find(:testid, "group-brand-panel").find(:testid, "variable-rows").find("li", text: /\ABrand color\n--primary\n/)
 
-    assert_equal @theme.light["primary"], row.find("[data-value=light]").text
-    assert_equal @theme.dark["primary"], row.find("[data-value=dark]").text
+    assert_equal Themes::Oklch.parse(@theme.light["primary"]).to_hex, row.find("[data-value=light]").text
+    assert_equal Themes::Oklch.parse(@theme.dark["primary"]).to_hex, row.find("[data-value=dark]").text
+    assert_includes row.find("[data-value=light]")[:title], @theme.light["primary"]
     assert_selector :testid, "all-values-link"
     assert_equal "#{theme_path(@theme)}#all-values", URI(find(:testid, "all-values-link")[:href]).then { |uri| [ uri.path, uri.fragment ].join("#") }
   end

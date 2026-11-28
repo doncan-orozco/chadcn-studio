@@ -20,9 +20,11 @@ class Components::Editor::VariableRowsTest < ActiveSupport::TestCase
     end
   end
 
-  test "keeps the full values as text" do
-    assert_equal LIGHT, @page.find("[data-value=light]").text
-    assert_equal DARK, @page.find("[data-value=dark]").text
+  test "shows the hex alone and keeps the stored oklch as the hover title" do
+    assert_equal "#1d4ed8", @page.find("[data-value=light]").text
+    assert_equal "#60a5fa", @page.find("[data-value=dark]").text
+    assert_includes @page.find("[data-value=light]")[:title], LIGHT
+    assert_no_match(/oklch/, @page.find("li").text)
   end
 
   test "renders a swatch only for the mode that has a style" do
@@ -38,16 +40,11 @@ class Components::Editor::VariableRowsTest < ActiveSupport::TestCase
     assert_equal %w[Brand\ color --primary], heading.all("span").map(&:text)
   end
 
-  test "shows the hex beside each oklch value, outside the value itself" do
-    assert_includes @page.find("li").text, "#1d4ed8"
-    assert_includes @page.find("li").text, "#60a5fa"
-    assert_equal LIGHT, @page.find("[data-value=light]").text
-  end
+  test "a value that is not a color shows as stored" do
+    page = render_rows(row(light: "0.625rem", dark: "Same as light", light_hex: nil, dark_hex: nil))
 
-  test "shows no hex line for a value without one" do
-    page = render_rows(row(light_hex: nil, dark_hex: nil))
-
-    assert page.has_no_text?("#1d4ed8")
+    assert_equal "0.625rem", page.find("[data-value=light]").text
+    assert_equal "Same as light", page.find("[data-value=dark]").text
   end
 
   private
