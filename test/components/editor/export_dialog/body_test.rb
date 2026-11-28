@@ -45,7 +45,7 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_includes published.text, "in your app's folder"
     assert draft.key?("hidden")
     assert_includes draft.text, "app/assets/tailwind/theme/theme.css"
-    assert_not_includes draft.text, "folder"
+    assert_not_includes draft.text, "import command below"
   end
 
   test "a published theme shows a Published badge and an Unpublish form for the dialog" do

@@ -38,7 +38,9 @@ class Exports::Presenter::CssTest < ActiveSupport::TestCase
     draft = Exports::Presenter::Css.new(themes(:zinc), base_url: BASE)
     published = Exports::Presenter::Css.new(themes(:slate), base_url: BASE)
 
-    assert_equal "Save it as app/assets/tailwind/theme/theme.css in your app.", draft.save_instruction
+    assert_includes draft.save_instruction, "bin/rails theme:import[path/to/theme.css]"
+    assert_includes draft.save_instruction, "app/assets/tailwind/theme/theme.css"
+    assert_includes draft.save_instruction, "keeps the rest"
     assert_nil draft.import_alternative
     assert_includes published.import_alternative, "in your app's folder"
   end
