@@ -82,7 +82,7 @@ class Components::Editor::SliderField < Components::Base
   end
 
   def hint
-    p(id: hint_id, class: "text-xs text-muted-foreground") { @hint } if @hint
+    p(id: hint_id, class: "text-xs text-foreground/70") { @hint } if @hint
   end
 
   def hint_id = ("#{@id}-hint" if @hint)

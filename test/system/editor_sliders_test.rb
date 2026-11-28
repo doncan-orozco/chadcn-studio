@@ -31,13 +31,12 @@ class EditorSlidersTest < ApplicationSystemTestCase
     assert_match(/\A\d+%\z/, before)
     assert_equal before, thumb["aria-valuetext"]
     assert_equal "neutral-tint-hint", thumb["aria-describedby"]
-    assert_text "Gray"
-    assert_text "Brand color"
+    within(:testid, "neutral-tint-ends") { assert_text "Gray" and assert_text "Brand color" }
     thumb.execute_script("this.focus()")
     page.driver.browser.keyboard.type(:Right)
 
     assert_no_selector "[data-testid=neutral-tint-value]", text: before
-    assert_equal find(:testid, "neutral-tint-value").text, thumb["aria-valuetext"]
+    assert_selector "[data-testid=neutral-tint] [role=slider][aria-valuetext='#{find(:testid, "neutral-tint-value").text}']"
   end
 
   test "the Surfaces popover holds its slider and its values inside its box" do
