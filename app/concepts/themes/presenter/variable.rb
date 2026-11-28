@@ -2,7 +2,7 @@
 
 # One theme variable in the words of someone tuning it: what it colors, and its value as the hex they would type. Shared by the editor
 # groups and the theme page so both say the same thing; the values themselves come from the wrapped theme (theme-science R1).
-# `label` and `hex` stay class methods for callers with a value but no theme (the Advanced override placeholder).
+# `label`, `hex` and `readable` stay class methods for callers with a value but no theme (the Advanced override placeholder).
 class Themes::Presenter::Variable < Core::Presenter::Base
   # What each variable colors; the CSS name stays beside it for people who export.
   LABELS = {

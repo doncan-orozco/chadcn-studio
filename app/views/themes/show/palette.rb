@@ -38,11 +38,11 @@ class Views::Themes::Show::Palette < Views::Base
     end
   end
 
-  def value(text, hex, style)
+  def value(text, readable, style)
     div(class: "flex items-center gap-2") do
       span(class: "size-4 shrink-0 rounded-sm border border-foreground/40", style: style, aria: { hidden: "true" }) if style
       div(class: "grid font-mono text-xs") do
-        span(class: "text-foreground") { hex } if hex
+        span(class: "text-foreground") { readable } if readable
         span(class: "text-muted-foreground") { text }
       end
     end

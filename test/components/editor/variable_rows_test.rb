@@ -1,8 +1,6 @@
 require "test_helper"
 
 class Components::Editor::VariableRowsTest < ActiveSupport::TestCase
-  Row = Struct.new(:name, :label, :light, :dark, :light_style, :dark_style, :light_readable, :dark_readable, keyword_init: true)
-
   LIGHT = "oklch(0.488 0.243 264.376)"
   DARK = "oklch(0.62 0.2 264)"
 
@@ -50,7 +48,7 @@ class Components::Editor::VariableRowsTest < ActiveSupport::TestCase
   private
 
   def row(**overrides)
-    Row.new(name: "--primary", label: "Brand color", light: LIGHT, dark: DARK, light_style: "background-color: #{LIGHT}", dark_style: "background-color: #{DARK}",
+    Themes::Presenter::Variable::Row.new(name: "--primary", label: "Brand color", light: LIGHT, dark: DARK, light_style: "background-color: #{LIGHT}", dark_style: "background-color: #{DARK}",
             light_readable: "#1d4ed8", dark_readable: "#60a5fa", **overrides)
   end
 

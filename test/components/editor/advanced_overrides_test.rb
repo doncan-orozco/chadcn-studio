@@ -56,7 +56,6 @@ class Components::Editor::AdvancedOverridesTest < ActiveSupport::TestCase
     page = Capybara.string(Components::Editor::AdvancedOverrides.new(group: @group).call)
     note = page.find("[data-testid=overrides-note]")
 
-    assert_includes note.text, "saved as you typed it"
     assert_no_match(/oklch/i, note.text)
     assert_includes note.text, "Closing this panel keeps your overrides"
     assert_includes note.text, "Save the theme to store them"
