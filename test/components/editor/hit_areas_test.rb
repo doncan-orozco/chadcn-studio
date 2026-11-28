@@ -1,11 +1,11 @@
 require "test_helper"
 
 class Components::Editor::HitAreasTest < ActiveSupport::TestCase
-  test "the All brand variables summary is a block with vertical padding, a target over 24 px" do
+  test "the Brand variables summary is a flex row at least 32 px tall, a target over 24 px" do
     summary = render_group("brand").at_css("summary")
 
-    assert_includes summary["class"].split, "block"
-    assert_includes summary["class"].split, "py-1"
+    assert_includes summary["class"].split, "flex"
+    assert_includes summary["class"].split, "min-h-8"
   end
 
   test "the See all values link pads itself to a target over 24 px" do

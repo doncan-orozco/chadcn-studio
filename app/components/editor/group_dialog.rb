@@ -9,6 +9,11 @@ class Components::Editor::GroupDialog < Components::Base
   SUBLABEL = "truncate text-xs text-muted-foreground group-hover/menu-button:text-sidebar-accent-foreground " \
              "group-data-[active=true]/menu-button:text-sidebar-accent-foreground " \
              "group-data-[state=open]/menu-button:text-sidebar-accent-foreground"
+  # The exact values sit behind a native disclosure that must look like one: a bordered row that lights on hover, a chevron
+  # that turns when it opens and the focus ring the rest of the editor uses.
+  DISCLOSURE = "flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 rounded-md border px-3 py-1 text-sm font-medium " \
+               "hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 " \
+               "focus-visible:outline-none [&::-webkit-details-marker]:hidden"
   PANEL = "data-[state=closed]:hidden max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 " \
           "max-sm:rounded-b-none max-h-[85svh] overflow-y-auto [&>*]:min-w-0 sm:top-24 sm:right-4 sm:left-auto sm:max-w-sm sm:translate-x-0 sm:translate-y-0"
 
@@ -40,8 +45,11 @@ class Components::Editor::GroupDialog < Components::Base
       end
       div(id: @group.controls_id) { render Components::Editor::BrandControls.new(group: @group) }
       p(class: "text-xs text-foreground/70", data: { testid: "brand-live-note" }) { "Changes show live; Save keeps them." }
-      details(class: "text-sm") do
-        summary(class: "block cursor-pointer py-1 text-foreground/70") { "Brand variables (light and dark values)" }
+      details(class: "group text-sm") do
+        summary(class: DISCLOSURE) do
+          plain "Brand variables (light and dark values)"
+          render Chadcn::Icon.new(:chevron_down, class: "size-4 shrink-0 transition-transform group-open:rotate-180")
+        end
         rows
       end
     end

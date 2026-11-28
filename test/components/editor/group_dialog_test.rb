@@ -32,10 +32,19 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     assert_includes html, "Changes show live; Save keeps them."
   end
 
+  test "the brand variables summary looks like a disclosure: bordered row, turning chevron, focus ring, closed by default" do
+    html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "brand"))
+    summary = Nokogiri::HTML.fragment(html).at_css("summary")
+
+    %w[border hover:bg-accent focus-visible:ring-[3px]].each { |token| assert_includes summary["class"].split, token }
+    assert_includes summary.at_css("svg")["class"].split, "group-open:rotate-180"
+    assert_nil Nokogiri::HTML.fragment(html).at_css("details")["open"]
+  end
+
   test "the brand variables summary says what it holds, in readable text" do
     html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "brand"))
 
-    assert_match(%r{<summary class="[^"]*text-foreground/70[^"]*">Brand variables \(light and dark values\)</summary>}, html)
+    assert_match(%r{<summary class="[^"]*">Brand variables \(light and dark values\)<svg}, html)
     assert_not_includes html, "All brand variables"
   end
 
