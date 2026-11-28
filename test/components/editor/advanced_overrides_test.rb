@@ -57,6 +57,8 @@ class Components::Editor::AdvancedOverridesTest < ActiveSupport::TestCase
     note = page.find("[data-testid=overrides-note]")
 
     assert_no_match(/oklch/i, note.text)
+    assert_includes note.text, "an empty field shows, in grey, the color the rule gives"
+    assert_no_match(/as typed|text already in a field/i, note.text)
     assert_includes note.text, "Closing this panel keeps your overrides"
     assert_includes note.text, "Save the theme to store them"
   end
