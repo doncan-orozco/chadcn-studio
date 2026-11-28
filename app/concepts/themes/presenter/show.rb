@@ -13,7 +13,7 @@ class Themes::Presenter::Show < Core::Presenter::Base
   def title = name
   def edit_path = helpers.edit_theme_path(__getobj__)
   def delete_label = "Delete #{name}"
-  def summary = "#{published? ? 'Published' : 'Draft'} theme, #{variables.size} variables."
+  def summary = "#{published? ? 'Published' : 'Not published'}, #{variables.size} variables."
 
   private
 

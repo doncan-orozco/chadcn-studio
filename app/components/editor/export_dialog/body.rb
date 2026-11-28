@@ -24,10 +24,10 @@ class Components::Editor::ExportDialog::Body < Components::Base
 
   private
 
-  # A draft is downloaded right away; only the public URL and the import command wait for Publish.
+  # An unpublished theme is downloaded right away; only the public URL and the import command wait for Publish.
   def draft_offer
     publication_form(class: "grid gap-3", data: { testid: "export-draft" }) do
-      p(class: "text-sm text-muted-foreground") { "This theme is a draft. Publishing makes it readable by anyone with its link and shows the command that imports it; you can unpublish it at any time." }
+      p(class: "text-sm text-muted-foreground") { "This theme is not published yet. Publishing makes it readable by anyone with its link and shows the command that imports it; you can unpublish it at any time." }
       render Chadcn::Button.new(type: "submit", data: { testid: "export-publish" }) { "Publish and show import command" }
     end
   end

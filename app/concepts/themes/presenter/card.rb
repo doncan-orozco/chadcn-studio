@@ -32,7 +32,7 @@ class Themes::Presenter::Card < Core::Presenter::Base
 
   def edit_path = helpers.edit_theme_path(__getobj__)
   def created_label = "Created #{created_at.to_date.to_fs(:long)}"
-  def status_label = published? ? "Published" : "Draft"
+  def status_label = published? ? "Published" : "Not published"
   def badge_variant = published? ? "default" : "secondary"
   def swatches_label = "#{name} color swatches"
   def edit_text = "Edit or rename"
