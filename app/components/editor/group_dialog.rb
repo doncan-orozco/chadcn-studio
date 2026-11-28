@@ -87,7 +87,8 @@ class Components::Editor::GroupDialog < Components::Base
   def surfaces
     advanced_link
     render Components::Editor::SliderField.new(id: "neutral-tint", label: "Neutral tint", value: @group.tint, min: 0, max: 1, step: 0.05, live: false, name: "theme[inputs][tint]")
-    rows(link: false)
+    rows_list
+    all_values_link
   end
 
   def radius
@@ -95,14 +96,18 @@ class Components::Editor::GroupDialog < Components::Base
     rows
   end
 
-  def rows(link: true)
-    div(id: @group.rows_id) { render Components::Editor::VariableRows.new(rows: @group.rows) }
-    advanced_link if link && @group.pinnable?
+  def rows
+    rows_list
+    advanced_link
     all_values_link
   end
 
+  def rows_list = div(id: @group.rows_id) { render Components::Editor::VariableRows.new(rows: @group.rows) }
+
   # The rows only show values; setting one exactly happens in Advanced. This closes the panel and opens that group's.
   def advanced_link
+    return unless @group.pinnable?
+
     p(class: "flex flex-wrap items-center gap-x-2 py-2 text-xs text-muted-foreground", data: { controller: "editor--panel-link", editor__panel_link_trigger_id_value: @group.advanced_trigger_id, editor__panel_link_focus_id_value: Components::Editor::VariableFilter::ID }) do
       span { "For an exact color, such as a border, use Advanced" }
       render Chadcn::Dialog::Close.new(as_child: Chadcn::Button.new(variant: "outline", size: "sm", data: { action: "click->editor--panel-link#open", testid: "open-advanced" })) { "Open Advanced" }
