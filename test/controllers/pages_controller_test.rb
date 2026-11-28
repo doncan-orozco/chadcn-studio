@@ -38,15 +38,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "home marks a shared theme's row Published and leaves a draft row unmarked" do
-    shared = Theme.first
-    shared.update!(published_at: Time.current)
-    draft = Theme.where.not(id: shared.id).first
-    draft&.update!(published_at: nil)
+    shared = themes(:slate)
+    draft = themes(:zinc)
 
     get root_path
 
     assert_select "main ul[aria-label='Your themes'] a[href=?] [data-testid=row-published]", edit_theme_path(shared), text: "Published"
-    assert_select "main ul[aria-label='Your themes'] a[href=?] [data-testid=row-published]", edit_theme_path(draft), count: 0 if draft
+    assert_select "main ul[aria-label='Your themes'] a[href=?] [data-testid=row-published]", edit_theme_path(draft), count: 0
   end
 
   test "home puts Create theme right under the intro, before Your themes, so tab and heading order follow" do

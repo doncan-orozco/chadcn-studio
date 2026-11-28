@@ -48,7 +48,7 @@ class Views::Pages::Home < Views::Base
     a(href: card.edit_path, class: ROW_LINK) do
       span(class: "size-4 shrink-0 rounded-full border", style: card.swatches.find { |swatch| swatch.name == "primary" }&.style, aria: { hidden: "true" })
       span(class: "flex-1", data: { link_name: true }) { card.name }
-      render Chadcn::Badge.new(data: { testid: "row-published" }) { card.status_label } if card.published?
+      render Chadcn::Badge.new(variant: card.badge_variant, data: { testid: "row-published" }) { card.status_label } if card.published?
       span(class: "text-sm text-foreground/70") { card.edit_text }
       span(class: "text-muted-foreground after:content-['›']", aria: { hidden: "true" })
     end
