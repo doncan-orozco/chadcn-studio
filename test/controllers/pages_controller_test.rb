@@ -44,6 +44,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select "main ul[aria-label='Your themes'] a[href=?] [data-testid=row-published]", edit_theme_path(shared), text: "Published"
+    assert_select "main ul[aria-label='Your themes'] a[href=?]", edit_theme_path(draft)
     assert_select "main ul[aria-label='Your themes'] a[href=?] [data-testid=row-published]", edit_theme_path(draft), count: 0
   end
 
