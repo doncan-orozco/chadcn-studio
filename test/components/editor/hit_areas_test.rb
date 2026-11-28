@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Components::Editor::HitAreasTest < ActiveSupport::TestCase
-  test "the All brand variables summary is a flex row at least 32 px tall, a target over 24 px" do
+  test "the Brand variables summary is a flex row at least 32 px tall, a target over 24 px" do
     summary = render_group("brand").at_css("summary")
 
     assert_includes summary["class"].split, "flex"
