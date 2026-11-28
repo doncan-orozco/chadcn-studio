@@ -11,6 +11,7 @@ class Views::Themes::Index::Card < Views::Base
         card.title { @card.name }
         card.description(class: "flex items-center gap-2") do
           span { @card.created_label }
+          render Chadcn::Badge.new(variant: "outline", data: { testid: "new-badge" }) { "New" } if @card.fresh?
           render Chadcn::Badge.new(variant: @card.badge_variant) { @card.status_label }
         end
       end
