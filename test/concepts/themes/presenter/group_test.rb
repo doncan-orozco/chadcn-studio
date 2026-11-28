@@ -114,6 +114,11 @@ class Themes::Presenter::GroupTest < ActiveSupport::TestCase
     summaries.each { |summary| refute_match(/variable|oklch/, summary) }
   end
 
+  test "Backgrounds says it tints; Advanced says it sets an exact color" do
+    assert_equal "Tint the page, card and border colors.", Themes::Presenter::Group.new(@theme, key: "surfaces").description
+    assert_equal "Set an exact color by hex; the others keep following the rule.", Themes::Presenter::Group.new(@theme, key: "advanced").description
+  end
+
   test "without overrides the advanced summary says what the group is for" do
     assert_equal "Set one color by hex", Themes::Presenter::Group.new(@theme, key: "advanced").summary
   end

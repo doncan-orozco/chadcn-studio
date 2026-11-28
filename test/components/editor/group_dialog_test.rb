@@ -19,12 +19,11 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     %w[brand radius advanced].each { |key| refute_includes html.(key), "editor--panel-link", key }
   end
 
-  test "Backgrounds offers Advanced above the tint slider, once, and Advanced says what it sets" do
+  test "Backgrounds offers Advanced above the tint slider, once" do
     html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "surfaces"))
 
     assert_operator html.index("Open Advanced"), :<, html.index("Neutral tint")
     assert_equal 1, html.scan("Open Advanced").size
-    assert_equal "Set an exact color by hex; the others keep following the rule.", Themes::Presenter::Group.new(themes(:zinc), key: "advanced").description
   end
 
   test "the inline brand group tells what Save does after the live changes" do
