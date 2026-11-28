@@ -31,10 +31,21 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   test "home says where a theme row leads: one Edit or rename cue on each row and a line under Your themes" do
     get root_path
 
-    assert_select "main p", text: "Open a theme to edit, rename or delete it."
+    assert_select "main p", text: "Open a theme to edit or rename it. Use Export to publish it."
     Themes::Query::Recent.call.limit(PagesController::HOME_THEMES).each do |theme|
       assert_select "main ul[aria-label='Your themes'] a[href=?] span:not([data-link-name])", edit_theme_path(theme), text: "Edit or rename"
     end
+  end
+
+  test "home marks a shared theme's row Published and leaves a draft row unmarked" do
+    shared = themes(:slate)
+    draft = themes(:zinc)
+
+    get root_path
+
+    assert_select "main ul[aria-label='Your themes'] a[href=?] [data-testid=row-published]", edit_theme_path(shared), text: "Published"
+    assert_select "main ul[aria-label='Your themes'] a[href=?]", edit_theme_path(draft)
+    assert_select "main ul[aria-label='Your themes'] a[href=?] [data-testid=row-published]", edit_theme_path(draft), count: 0
   end
 
   test "home puts Create theme right under the intro, before Your themes, so tab and heading order follow" do
