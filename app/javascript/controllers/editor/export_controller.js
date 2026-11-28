@@ -13,6 +13,7 @@ export default class extends Controller {
 
   connect() {
     if (this.hasButtonTarget) this.#originalLabel = this.buttonTarget.textContent // a draft's body has downloads but no Copy button
+    if (this.hasAfterDownloadTarget) this.afterDownloadTarget.hidden = true // a restored snapshot never starts revealed
   }
 
   disconnect() {

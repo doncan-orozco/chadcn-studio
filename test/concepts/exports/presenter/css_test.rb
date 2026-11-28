@@ -34,6 +34,15 @@ class Exports::Presenter::CssTest < ActiveSupport::TestCase
     assert_equal "bin/rails theme:import[#{URL}]", export.import_command
   end
 
+  test "it says where a downloaded file goes and offers the import command only once published" do
+    draft = Exports::Presenter::Css.new(themes(:zinc), base_url: BASE)
+    published = Exports::Presenter::Css.new(themes(:slate), base_url: BASE)
+
+    assert_equal "Save it as app/assets/tailwind/theme/theme.css in your app.", draft.save_instruction
+    assert_nil draft.import_alternative
+    assert_includes published.import_alternative, "in your app's folder"
+  end
+
   test "its download path is the public URL once published and the draft export before" do
     published = Exports::Presenter::Css.new(themes(:slate), base_url: BASE)
     draft = Exports::Presenter::Css.new(themes(:zinc), base_url: BASE)

@@ -28,6 +28,11 @@ class Exports::Presenter::Css < Core::Presenter::Base
   def download_label = "Download #{filename}"
   def downloaded_label = "Downloaded #{filename}"
   def content_type = CONTENT_TYPE
+  # Where `chadcn:theme:import` writes the theme in an app, so where a downloaded file belongs.
+  def theme_file = "app/assets/tailwind/theme/theme.css"
+  def save_instruction = "Save it as #{theme_file} in your app."
+  # Only a published theme has a URL to import from.
+  def import_alternative = published? ? "Or run the import command below in your app's folder." : nil
   def import_command = "bin/rails theme:import[#{url}]"
 
   private
