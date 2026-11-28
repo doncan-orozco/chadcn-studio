@@ -26,6 +26,15 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     assert_equal 1, html.scan("Open Advanced").size
   end
 
+  test "the neutral tint slider says how much and toward what: live percent, Gray and Brand color ends, a hint" do
+    doc = Nokogiri::HTML5.fragment(render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "surfaces")))
+
+    assert_match(/\A\d+%\z/, doc.at_css("[data-testid=neutral-tint-value]").text)
+    assert_equal [ "Gray", "Brand color" ], doc.css("[data-testid=neutral-tint-ends] span").map(&:text)
+    assert_equal "neutral-tint-hint", doc.at_css("[data-controller=editor--slider-speech]")["data-editor--slider-speech-describedby-value"]
+    assert_match(/\S/, doc.at_css("#neutral-tint-hint").text)
+  end
+
   test "the inline brand group tells what Save does after the live changes" do
     html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "brand"))
 

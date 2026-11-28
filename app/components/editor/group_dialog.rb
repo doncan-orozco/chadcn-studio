@@ -14,6 +14,7 @@ class Components::Editor::GroupDialog < Components::Base
   DISCLOSURE = "flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 rounded-md border px-3 py-1 text-sm font-medium " \
                "hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 " \
                "focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+  TINT_SPEECH = Components::Editor::SliderField::Speech.new(scale: 100, unit: "%", readout: true)
   PANEL = "data-[state=closed]:hidden max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 " \
           "max-sm:rounded-b-none max-h-[85svh] overflow-y-auto [&>*]:min-w-0 sm:top-24 sm:right-4 sm:left-auto sm:max-w-sm sm:translate-x-0 sm:translate-y-0"
 
@@ -94,7 +95,8 @@ class Components::Editor::GroupDialog < Components::Base
   # Surfaces lead with the way to an exact color: the sliders only tint, so the person who wants one border color need not scroll past them.
   def surfaces
     advanced_link
-    render Components::Editor::SliderField.new(id: "neutral-tint", label: "Neutral tint", value: @group.tint, min: 0, max: 1, step: 0.05, live: false, name: "theme[inputs][tint]")
+    render Components::Editor::SliderField.new(id: "neutral-tint", label: "Neutral tint", value: @group.tint, min: 0, max: 1, step: 0.05, live: false, name: "theme[inputs][tint]",
+                                               speak: TINT_SPEECH, ends: [ "Gray", "Brand color" ], hint: "How much of your brand color the backgrounds and borders pick up.")
     rows_list
     all_values_link
   end
