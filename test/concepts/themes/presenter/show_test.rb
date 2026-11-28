@@ -39,7 +39,7 @@ class Themes::Presenter::ShowTest < ActiveSupport::TestCase
     count = Chadcn::Theme::REQUIRED.size + Chadcn::Theme::ROOT_ONLY.size
     theme = themes(:zinc)
 
-    assert_equal "Draft theme, #{count} variables.", Themes::Presenter::Show.new(Theme.new(light: theme.light, dark: theme.dark)).summary
-    assert_equal "Published theme, #{count} variables.", Themes::Presenter::Show.new(Theme.new(light: theme.light, dark: theme.dark, published_at: Time.current)).summary
+    assert_equal "Not published, #{count} variables.", Themes::Presenter::Show.new(Theme.new(light: theme.light, dark: theme.dark)).summary
+    assert_equal "Published, #{count} variables.", Themes::Presenter::Show.new(Theme.new(light: theme.light, dark: theme.dark, published_at: Time.current)).summary
   end
 end

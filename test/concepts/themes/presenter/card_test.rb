@@ -30,7 +30,7 @@ class Themes::Presenter::CardTest < ActiveSupport::TestCase
 
   test "paths, status and date" do
     assert_equal "/themes/#{themes(:blue).id}/edit", @card.edit_path
-    assert_equal "Draft", @card.status_label
+    assert_equal "Not published", @card.status_label
     assert_equal "Published", Themes::Presenter::Card.new(themes(:slate), base_url: "http://example.test").status_label
     assert_match(/\ACreated \w+ \d+, \d{4}\z/, @card.created_label)
   end

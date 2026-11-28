@@ -30,6 +30,8 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
   test "the draft offer says the theme becomes public and can be undone" do
     text = render_body(themes(:zinc)).at_css("[data-testid=export-draft]").text
 
+    assert_match(/This theme is not published yet/, text)
+    assert_no_match(/draft/i, text)
     assert_match(/anyone with its link/, text)
     assert_match(/unpublish it at any time/, text)
   end
