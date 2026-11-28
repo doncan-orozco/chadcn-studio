@@ -31,7 +31,7 @@ class Views::Pages::Home < Views::Base
   def your_themes
     section(class: "space-y-3") do
       h2(class: "text-lg font-semibold tracking-tight") { "Your themes" }
-      p(class: "text-sm text-muted-foreground") { "Open a theme to edit, rename, publish or delete it." }
+      p(class: "text-sm text-muted-foreground") { "Open a theme to edit or rename it. Use Export to publish it." }
       ul(class: "space-y-2", aria: { label: "Your themes" }) do
         @presenter.cards.each do |card|
           li(class: "flex items-center gap-2") do
