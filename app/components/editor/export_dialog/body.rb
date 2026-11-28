@@ -8,6 +8,8 @@ class Components::Editor::ExportDialog::Body < Components::Base
   ORIGIN = "export_dialog"
   # The publish form says which trigger its dialog came from (`trigger=row`), so the response rebuilds that very trigger.
   TRIGGER_ROW = "row"
+  # Where `chadcn:theme:import` writes the theme in an app, so where a downloaded file belongs.
+  THEME_FILE = "app/assets/tailwind/theme/theme.css"
 
   def initialize(presenter:, compact: false)
     @presenter = presenter
@@ -36,6 +38,16 @@ class Components::Editor::ExportDialog::Body < Components::Base
     div(class: "grid gap-2") do
       div(class: "flex gap-2") { download_buttons }
       span(class: "text-sm text-muted-foreground", role: "status", data: { testid: "download-css-status", editor__export_target: "downloadStatus" })
+      next_steps
+    end
+  end
+
+  # Hidden until a download starts (the controller shows it), and gone again when the dialog closes: where the file goes, and the
+  # import command as the alternative when the theme has one.
+  def next_steps
+    div(class: "grid gap-1 text-sm text-muted-foreground", hidden: true, data: { testid: "download-next", editor__export_target: "afterDownload" }) do
+      p { "Save it as #{THEME_FILE} in your app." }
+      p { "Or run the import command below in your app's folder." } if @presenter.published?
     end
   end
 

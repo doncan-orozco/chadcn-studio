@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // download was started (the browser gives no finish event for one) and keeps saying so until the dialog closes or
 // another download starts. The labels come from the view.
 export default class extends Controller {
-  static targets = ["source", "button", "status", "downloadStatus"]
+  static targets = ["source", "button", "status", "downloadStatus", "afterDownload"]
   static values = { copiedLabel: String, downloadedLabel: String, resetMs: { type: Number, default: 2000 } }
 
   #timer = null
@@ -19,6 +19,7 @@ export default class extends Controller {
     cancelAnimationFrame(this.#downloadFrame)
     this.#downloadFrame = null
     if (this.hasDownloadStatusTarget) this.downloadStatusTarget.textContent = ""
+    if (this.hasAfterDownloadTarget) this.afterDownloadTarget.hidden = true
     this.#restore()
   }
 
@@ -34,6 +35,7 @@ export default class extends Controller {
   downloaded() {
     if (!this.hasDownloadStatusTarget) return
 
+    if (this.hasAfterDownloadTarget) this.afterDownloadTarget.hidden = false
     cancelAnimationFrame(this.#downloadFrame)
     this.downloadStatusTarget.textContent = "" // Cleared first so a repeat download is announced again.
     this.#downloadFrame = requestAnimationFrame(() => {
