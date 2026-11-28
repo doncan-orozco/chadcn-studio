@@ -65,7 +65,7 @@ class GenerationsControllerTest < ActionDispatch::IntegrationTest
       post generations_path, params: { generation: { prompt: "calm blue" } }
     end
     assert_response :unprocessable_entity
-    assert_select "h1 + p[role=status]", text: /ANTHROPIC_API_KEY/
+    assert_select "h1 + [data-testid=setup-note]", text: /ANTHROPIC_API_KEY/
   ensure
     ENV["ANTHROPIC_API_KEY"] = key if key
   end

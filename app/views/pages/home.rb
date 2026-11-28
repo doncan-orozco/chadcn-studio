@@ -27,7 +27,7 @@ class Views::Pages::Home < Views::Base
         render Chadcn::Button.new(as_child: :a, href: new_theme_path) { "Create theme" }
         render Components::Editor::DescribeLink.new if @presenter.describable?
       end
-      render Components::Editor::SetupNote.new(text: @presenter.setup_note)
+      render Components::Shared::SetupNote.new(text: @presenter.setup_note)
     end
   end
 
