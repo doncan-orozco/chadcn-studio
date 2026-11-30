@@ -1,15 +1,16 @@
 # frozen_string_literal: true
 
-# A deleted theme's undo token (Themes::Service::UndoToken) -> the theme again: its palette derived from the stored inputs
+# A deleted theme's undo token (Themes::Service::UndoToken) -> its stored snapshot, claimed once -> the theme again: its palette derived from the stored inputs
 # through `Derive`, its name, its slug when still free and its published time. Nothing is saved unless the palette passes.
 class Themes::Operation::Restore < Core::Operation
-  def initialize(derive: Themes::Operation::Derive.new)
+  def initialize(derive: Themes::Operation::Derive.new, store: Rails.cache)
     @derive = derive
+    @store = store
     super()
   end
 
   def call(token:)
-    snapshot = Themes::Service::UndoToken.read(token)
+    snapshot = claim(Themes::Service::UndoToken.read(token))
     fail_with_code!(:expired) if snapshot.blank?
 
     snapshot = snapshot.to_h.stringify_keys
@@ -22,6 +23,14 @@ class Themes::Operation::Restore < Core::Operation
   end
 
   private
+
+  # The first restore wins: the snapshot is read and deleted, so a replay or a second tab finds it gone.
+  def claim(key)
+    return if key.blank?
+
+    store_key = Themes::Service::UndoToken.store_key(key)
+    @store.read(store_key).tap { @store.delete(store_key) }
+  end
 
   def derive(inputs)
     outcome = @derive.call(inputs: inputs.to_h)

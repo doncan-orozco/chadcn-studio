@@ -138,14 +138,16 @@ class ThemesTest < ApplicationSystemTestCase
 
   test "Undo after a delete brings the theme back with its variables" do
     sunset = Themes::Operation::Create.new.call(name: "Sunset", primary: "oklch(0.7 0.15 40)").value![:model]
-    visit themes_path
-    within(:testid, "theme-card", text: "Sunset") { find("button[aria-label='Delete Sunset']").click }
-    confirm_delete("Sunset")
-    find(:testid, "undo-delete").click
+    with_cache do
+      visit themes_path
+      within(:testid, "theme-card", text: "Sunset") { find("button[aria-label='Delete Sunset']").click }
+      confirm_delete("Sunset")
+      find(:testid, "undo-delete").click
 
-    assert_current_path themes_path
-    assert_selector :testid, "theme-card", text: "Sunset"
-    assert_equal sunset.light, Theme.find_by!(slug: sunset.slug).light
+      assert_current_path themes_path
+      assert_selector :testid, "theme-card", text: "Sunset"
+      assert_equal sunset.light, Theme.find_by!(slug: sunset.slug).light
+    end
   end
 
   test "home puts the Create theme button above the saved themes, the only default button on the page" do

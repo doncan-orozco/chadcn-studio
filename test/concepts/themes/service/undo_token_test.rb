@@ -1,23 +1,23 @@
 require "test_helper"
 
 class Themes::Service::UndoTokenTest < ActiveSupport::TestCase
-  test "reads back the name, slug, inputs and published time" do
+  test "the snapshot holds the name, slug, inputs and published time" do
     theme = themes(:zinc)
-    snapshot = Themes::Service::UndoToken.read(Themes::Service::UndoToken.issue(theme))
 
-    assert_equal [ theme.name, theme.slug, theme.inputs ], snapshot.values_at("name", "slug", "inputs")
+    assert_equal %w[name slug inputs published_at], Themes::Service::UndoToken.snapshot(theme).keys
+    assert_equal [ theme.name, theme.slug, theme.inputs ], Themes::Service::UndoToken.snapshot(theme).values_at("name", "slug", "inputs")
   end
 
-  test "reads back the published time" do
-    theme = themes(:zinc)
-    theme.update!(published_at: Time.zone.parse("2026-11-01 10:00"))
-    snapshot = Themes::Service::UndoToken.read(Themes::Service::UndoToken.issue(theme))
+  test "the store key is namespaced" do
+    assert_equal "themes/undo/abc", Themes::Service::UndoToken.store_key("abc")
+  end
 
-    assert_equal theme.published_at, Time.zone.parse(snapshot["published_at"].to_s)
+  test "reads back the key it was issued for" do
+    assert_equal "abc", Themes::Service::UndoToken.read(Themes::Service::UndoToken.issue("abc"))
   end
 
   test "a forged token reads as nil" do
-    assert_nil Themes::Service::UndoToken.read("#{Themes::Service::UndoToken.issue(themes(:zinc))}x")
+    assert_nil Themes::Service::UndoToken.read("#{Themes::Service::UndoToken.issue('abc')}x")
   end
 
   test "a blank token reads as nil" do
@@ -26,7 +26,7 @@ class Themes::Service::UndoTokenTest < ActiveSupport::TestCase
   end
 
   test "an expired token reads as nil" do
-    token = Themes::Service::UndoToken.issue(themes(:zinc))
+    token = Themes::Service::UndoToken.issue("abc")
 
     travel(11.minutes) { assert_nil Themes::Service::UndoToken.read(token) }
   end
