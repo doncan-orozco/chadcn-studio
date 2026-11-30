@@ -13,7 +13,7 @@ class ThemesTest < ApplicationSystemTestCase
 
   test "from home, a theme created with a hex brand color opens in the editor with that color" do
     visit root_path
-    click_on "Create theme from a color"
+    click_on "Create theme"
     fill_in "Name", with: "Acme"
     fill_in "Brand color", with: "#1d4ed8"
     click_on "Create theme"
@@ -127,7 +127,7 @@ class ThemesTest < ApplicationSystemTestCase
   test "home puts the Create theme button above the saved themes, the only default button on the page" do
     visit root_path
     list_top = evaluate_script("document.querySelector(\"ul[aria-label='Your themes']\").getBoundingClientRect().top")
-    create_top = evaluate_script("Array.from(document.querySelectorAll('main a')).find(function(a){return a.textContent.trim() === 'Create theme from a color'}).getBoundingClientRect().top")
+    create_top = evaluate_script("Array.from(document.querySelectorAll('main a')).find(function(a){return a.textContent.trim() === 'Create theme'}).getBoundingClientRect().top")
 
     assert_operator create_top, :<, list_top
     assert_selector "main a[data-variant=default]", count: 1

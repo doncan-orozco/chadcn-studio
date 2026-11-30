@@ -6,7 +6,7 @@ class Views::Pages::HomeTest < ActiveSupport::TestCase
   test "a studio that cannot generate puts one muted line right under Create theme and no way to describe" do
     page = render_home(configured: false)
 
-    assert_equal "Create theme from a color", page.at_css("a[href='/themes/new']").text.strip
+    assert_equal "Create theme", page.at_css("a[href='/themes/new']").text.strip
     note = page.at_css("a[href='/themes/new']").parent.next_element
 
     assert_equal "setup-note", note["data-testid"]
