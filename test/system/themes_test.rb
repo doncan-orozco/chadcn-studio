@@ -13,7 +13,7 @@ class ThemesTest < ApplicationSystemTestCase
 
   test "from home, a theme created with a hex brand color opens in the editor with that color" do
     visit root_path
-    click_on "Create theme"
+    click_on "Create theme from a color"
     fill_in "Name", with: "Acme"
     fill_in "Brand color", with: "#1d4ed8"
     click_on "Create theme"
