@@ -28,6 +28,10 @@ class Themes::Presenter::CardTest < ActiveSupport::TestCase
     assert @card.edit_label.start_with?(@card.edit_text)
   end
 
+  test "delete label names the theme and starts with the visible Delete" do
+    assert_equal "Delete Blue", @card.delete_label
+  end
+
   test "paths, status and date" do
     assert_equal "/themes/#{themes(:blue).id}/edit", @card.edit_path
     assert_equal "Not published", @card.status_label

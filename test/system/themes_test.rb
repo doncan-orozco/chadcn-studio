@@ -125,12 +125,15 @@ class ThemesTest < ApplicationSystemTestCase
   end
 
   test "a theme is deleted from its home row after the confirmation, without opening the editor" do
+    zinc = themes(:zinc)
     visit root_path
-    find("ul[aria-label='Your themes'] button[aria-label='Delete Zinc']").click
-    within("[role=alertdialog]") { click_button "Delete Zinc" }
+    within("ul[aria-label='Your themes']") { find("button[aria-label='Delete Zinc']").click }
+    confirm_delete("Zinc")
 
     assert_current_path themes_path
-    assert_no_selector "ul[aria-label='Your themes'] a", text: "Zinc"
+    assert_selector :testid, "deleted-status", text: "Zinc deleted"
+    assert_no_selector :testid, "theme-card", text: "Zinc"
+    assert_not Theme.exists?(zinc.id)
   end
 
   test "home puts the Create theme button above the saved themes, the only default button on the page" do
