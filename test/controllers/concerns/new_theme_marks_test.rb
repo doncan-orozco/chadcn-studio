@@ -1,17 +1,25 @@
 require "test_helper"
 
 class NewThemeMarksTest < ActiveSupport::TestCase
+  class Request < Struct.new(:headers)
+    def get? = true
+
+    def format = Mime[:html]
+  end
+
   class Host
+    def self.before_action(*, **) = nil
+
     include NewThemeMarks
 
     attr_reader :session, :request
 
     def initialize(session: {}, headers: {})
       @session = session
-      @request = Struct.new(:headers).new(headers)
+      @request = Request.new(headers)
     end
 
-    public :mark_landed, :fresh_theme_ids, :leave_landing, :acknowledge_landing
+    public :mark_landed, :fresh_theme_ids, :leave_landing, :acknowledge_landing, :page_view?
   end
 
   Theme = Struct.new(:id)
@@ -45,13 +53,9 @@ class NewThemeMarksTest < ActiveSupport::TestCase
     assert_equal [ 7 ], host.fresh_theme_ids
   end
 
-  test "a prefetch never ends the landing" do
-    host = Host.new(session: { new_theme_ids: [ 7 ], landing_theme_id: 7 }, headers: { "X-Sec-Purpose" => "prefetch" })
-
-    host.leave_landing
-    host.acknowledge_landing(Theme.new(8))
-
-    assert_equal 7, host.session[:landing_theme_id]
+  test "a prefetch is not a page view" do
+    assert_predicate Host.new, :page_view?
+    assert_not_predicate Host.new(headers: { "X-Sec-Purpose" => "prefetch" }), :page_view?
   end
 
   test "opening another theme's editor ends the landing" do

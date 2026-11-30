@@ -43,13 +43,48 @@ class GenerationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=new-badge]", count: 0
   end
 
-  test "a fresh card's title link opts out of prefetch" do
+  test "a fresh card's edit link opts out of prefetch" do
     post generations_path, params: { generation: { prompt: "warm sunset" } }
     theme = Theme.find_by!(name: "warm sunset")
 
     get themes_path
 
     assert_select "a[href=?][data-turbo-prefetch=false]", edit_theme_path(theme)
+  end
+
+  test "every link to a fresh theme's editor opts out of prefetch" do
+    post generations_path, params: { generation: { prompt: "warm sunset" } }
+    theme = Theme.find_by!(name: "warm sunset")
+
+    [ root_path, theme_path(theme) ].each do |path|
+      get path
+
+      assert_select "a[href=?][data-turbo-prefetch=false]", edit_theme_path(theme)
+    end
+  end
+
+  test "leaving the landing for home and opening the editor counts as the first open" do
+    post generations_path, params: { generation: { prompt: "warm sunset" } }
+    theme = Theme.find_by!(name: "warm sunset")
+    follow_redirect!
+
+    get root_path
+    get edit_theme_path(theme)
+    get themes_path
+
+    assert_select "[data-testid=new-badge]", count: 0
+  end
+
+  test "the editor's own form posts do not end the landing" do
+    post generations_path, params: { generation: { prompt: "warm sunset" } }
+    theme = Theme.find_by!(name: "warm sunset")
+    follow_redirect!
+
+    post derivations_path, params: { theme: { inputs: { primary: "#336699" } } }, as: :turbo_stream
+    get edit_theme_path(theme)
+    get themes_path
+
+    assert_select "[data-testid=new-badge]", count: 1
   end
 
   test "a prefetch of the list during the landing does not end it" do

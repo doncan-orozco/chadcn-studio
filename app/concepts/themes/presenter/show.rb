@@ -5,6 +5,11 @@
 class Themes::Presenter::Show < Core::Presenter::Base
   Section = Data.define(:heading, :slug, :rows)
 
+  def initialize(theme, fresh: false)
+    super(theme)
+    @fresh = fresh
+  end
+
   def sections
     brand, other = variables.partition { |variable| Themes::Presenter::Group.brand?(variable) }
     [ section("Brand", "brand", brand), section("Everything else", "other", other) ]
@@ -12,6 +17,10 @@ class Themes::Presenter::Show < Core::Presenter::Base
 
   def title = name
   def edit_path = helpers.edit_theme_path(__getobj__)
+
+  # Turbo reuses a hover's prefetch for the click, so the server would never see the opening that clears New.
+  def edit_link_data = @fresh ? { turbo_prefetch: "false" } : {}
+
   def delete_label = "Delete #{name}"
   def summary = "#{published? ? 'Published' : 'Not published'}, #{variables.size} variables."
 

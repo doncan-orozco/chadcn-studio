@@ -31,6 +31,11 @@ class Themes::Presenter::ShowTest < ActiveSupport::TestCase
     assert_equal "background-color: oklch(1 0 0)", rows.find { |row| row.name == "--background" }.light_style
   end
 
+  test "only a fresh theme's edit link opts out of prefetch" do
+    assert_empty @show.edit_link_data
+    assert_equal({ turbo_prefetch: "false" }, Themes::Presenter::Show.new(themes(:zinc), fresh: true).edit_link_data)
+  end
+
   test "the delete label names the theme" do
     assert_equal "Delete Zinc", @show.delete_label
   end

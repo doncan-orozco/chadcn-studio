@@ -1,6 +1,4 @@
 class GenerationsController < ApplicationController
-  include NewThemeMarks
-
   FAILURES = %i[busy capped not_configured].freeze
   private_constant :FAILURES
 
