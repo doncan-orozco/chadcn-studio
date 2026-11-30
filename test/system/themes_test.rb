@@ -124,6 +124,15 @@ class ThemesTest < ApplicationSystemTestCase
     assert_not_includes evaluate_script("getComputedStyle(#{row}.querySelector('[data-link-name]')).textDecorationLine"), "underline"
   end
 
+  test "a theme is deleted from its home row after the confirmation, without opening the editor" do
+    visit root_path
+    find("ul[aria-label='Your themes'] button[aria-label='Delete Zinc']").click
+    within("[role=alertdialog]") { click_button "Delete Zinc" }
+
+    assert_current_path themes_path
+    assert_no_selector "ul[aria-label='Your themes'] a", text: "Zinc"
+  end
+
   test "home puts the Create theme button above the saved themes, the only default button on the page" do
     visit root_path
     list_top = evaluate_script("document.querySelector(\"ul[aria-label='Your themes']\").getBoundingClientRect().top")
