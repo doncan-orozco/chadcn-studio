@@ -6,15 +6,24 @@
 class Themes::Service::SlugPersister
   ATTEMPTS = 3
 
-  def self.call(theme, base, attempt: 1)
-    theme.slug = Themes::Service::UniqueSlug.call(base)
-    return true if theme.save
-    return call(theme, base, attempt: attempt + 1) if theme.errors.of_kind?(:slug, :taken) && attempt < ATTEMPTS
-
+  def self.call(theme, base)
+    ATTEMPTS.times do |attempt|
+      outcome = attempt(theme, base, last: attempt == ATTEMPTS - 1)
+      return outcome unless outcome == :retry
+    end
     false
-  rescue ActiveRecord::RecordNotUnique
-    raise if attempt >= ATTEMPTS
-
-    call(theme, base, attempt: attempt + 1)
   end
+
+  # :retry when the slug was lost to another save, otherwise whether the theme saved.
+  def self.attempt(theme, base, last:)
+    theme.slug = Themes::Service::UniqueSlug.call(base, taken: Themes::Query::TakenSlugs.call({ base: base }).pluck(:slug))
+    return true if theme.save
+
+    theme.errors.of_kind?(:slug, :taken) && !last ? :retry : false
+  rescue ActiveRecord::RecordNotUnique
+    raise if last
+
+    :retry
+  end
+  private_class_method :attempt
 end

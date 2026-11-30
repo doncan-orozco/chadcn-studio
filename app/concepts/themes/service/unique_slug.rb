@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-# A slug base -> the base when no theme has it, else the first free `base-N` (N from 2).
+# A slug base and the slugs already taken -> the base when free, else the first free `base-N` (N from 2). Pure.
 class Themes::Service::UniqueSlug
-  def self.call(base)
-    return base unless Theme.exists?(slug: base)
+  def self.call(base, taken:)
+    taken = taken.to_set
+    return base unless taken.include?(base)
 
-    suffix = (2..).find { |number| !Theme.exists?(slug: "#{base}-#{number}") }
-    "#{base}-#{suffix}"
+    "#{base}-#{(2..).find { |number| !taken.include?("#{base}-#{number}") }}"
   end
 end
