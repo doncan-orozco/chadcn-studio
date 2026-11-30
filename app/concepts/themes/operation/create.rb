@@ -42,7 +42,7 @@ class Themes::Operation::Create < Core::Operation
 
   # The unique index is the arbiter: a lost slug race takes the next free slug, a bounded number of times.
   def persist(theme, attempt: 1)
-    theme.slug = unique_slug(theme.name)
+    theme.slug = Themes::Service::UniqueSlug.call(theme.name.parameterize.presence || FALLBACK_SLUG)
     return Success(theme) if theme.save
     return persist(theme, attempt: attempt + 1) if theme.errors.of_kind?(:slug, :taken) && attempt < SLUG_ATTEMPTS
 
@@ -51,13 +51,5 @@ class Themes::Operation::Create < Core::Operation
     raise if attempt >= SLUG_ATTEMPTS
 
     persist(theme, attempt: attempt + 1)
-  end
-
-  def unique_slug(name)
-    base = name.parameterize.presence || FALLBACK_SLUG
-    return base unless Theme.exists?(slug: base)
-
-    suffix = (2..).find { |number| !Theme.exists?(slug: "#{base}-#{number}") }
-    "#{base}-#{suffix}"
   end
 end

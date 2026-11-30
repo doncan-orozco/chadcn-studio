@@ -54,4 +54,14 @@ class Themes::Presenter::ListTest < ActiveSupport::TestCase
   test "one theme is singular" do
     assert_equal "1 theme, newest first.", Themes::Presenter::List.new(Theme.where(slug: "zinc"), base_url: BASE).summary
   end
+
+  test "a delete line and its token offer Undo; a line alone does not; neither says nothing" do
+    both = Themes::Presenter::List.new(Theme.none, base_url: BASE, deleted: "Zinc deleted", undo_token: "t")
+
+    assert_predicate both, :deleted?
+    assert_predicate both, :undo?
+    assert_equal "Zinc deleted", both.deleted
+    refute_predicate Themes::Presenter::List.new(Theme.none, base_url: BASE, deleted: "Zinc deleted"), :undo?
+    refute_predicate Themes::Presenter::List.new(Theme.none, base_url: BASE), :deleted?
+  end
 end

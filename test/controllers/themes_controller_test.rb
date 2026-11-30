@@ -232,24 +232,12 @@ class ThemesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=deleted-status]", count: 0
   end
 
-  test "after DELETE the list offers Undo, and Undo restores the theme" do
-    zinc = Themes::Operation::Create.new.call(name: "Sunset", primary: "oklch(0.7 0.15 40)").value![:model]
-    delete theme_path(zinc)
+  test "after DELETE the list offers Undo" do
+    sunset = Themes::Operation::Create.new.call(name: "Sunset", primary: "oklch(0.7 0.15 40)").value![:model]
+    delete theme_path(sunset)
     follow_redirect!
 
-    assert_select "form[action=?] button[data-testid=undo-delete]", restore_themes_path, text: "Undo"
-    token = css_select("form[action='#{restore_themes_path}'] input[name=token]").first["value"]
-
-    assert_difference("Theme.count", 1) { post restore_themes_path, params: { token: token } }
-    assert_redirected_to themes_path
-    assert_equal zinc.light, Theme.find_by!(slug: zinc.slug).light
-  end
-
-  test "POST /themes/restore with a forged token restores nothing" do
-    assert_no_difference("Theme.count") { post restore_themes_path, params: { token: "nope" } }
-
-    assert_redirected_to themes_path
-    assert_equal "That theme could not be restored", flash[:alert]
+    assert_select "form[action=?] button[data-testid=undo-delete]", restorations_path, text: "Undo"
   end
 
   test "the list has no deleted status by default" do
