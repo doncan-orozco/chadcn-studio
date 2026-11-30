@@ -72,6 +72,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main ul[aria-label='Your themes'] a[href=?] [data-testid=row-published]", edit_theme_path(draft), count: 0
   end
 
+  test "each home row offers Delete <name> beside Export, with the confirmation that deletes that theme" do
+    get root_path
+
+    Themes::Query::Recent.call.limit(PagesController::HOME_THEMES).each do |theme|
+      assert_select "main ul[aria-label='Your themes'] li button[aria-label=?]", "Delete #{theme.name}", count: 1
+      assert_select "main ul[aria-label='Your themes'] li form#delete-theme-#{theme.id}-form[action=?]", theme_path(theme)
+    end
+  end
+
   test "home puts Create theme right under the intro, before Your themes, so tab and heading order follow" do
     get root_path
 

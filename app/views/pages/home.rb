@@ -40,6 +40,7 @@ class Views::Pages::Home < Views::Base
           li(class: "flex items-center gap-2") do
             theme_row(card)
             render Components::Editor::ExportDialog.new(presenter: card.sharing, compact: true)
+            render Components::Themes::DeleteButton.new(theme_id: card.id, label: card.delete_label, size: "sm")
           end
         end
       end

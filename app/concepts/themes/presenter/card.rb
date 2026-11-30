@@ -38,4 +38,6 @@ class Themes::Presenter::Card < Core::Presenter::Base
   def edit_text = "Edit or rename"
   # Starts with the visible text so the accessible name contains the label (WCAG 2.5.3).
   def edit_label = "#{edit_text} #{name}"
+  # The delete trigger's accessible name, the dialog title and the confirm: one string that starts with the visible "Delete" (WCAG 2.5.3).
+  def delete_label = "Delete #{name}"
 end
