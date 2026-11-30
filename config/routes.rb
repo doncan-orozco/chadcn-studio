@@ -4,6 +4,8 @@ Rails.application.routes.draw do
 
   root "pages#home"
 
+  post "themes/restore", to: "themes#restore", as: :restore_themes
+
   resources :themes do
     resource :publication, only: %i[create destroy], module: :themes
     resources :generations, only: :create, module: :themes

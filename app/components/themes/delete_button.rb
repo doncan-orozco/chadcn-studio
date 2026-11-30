@@ -42,7 +42,7 @@ class Components::Themes::DeleteButton < Components::Base
   def confirmation
     render Chadcn::AlertDialog::Header.new do
       render(Chadcn::AlertDialog::Title.new { "#{@label}?" })
-      render(Chadcn::AlertDialog::Description.new { "Its #{VARIABLE_COUNT} variables will be lost. This cannot be undone." })
+      render(Chadcn::AlertDialog::Description.new { "Its #{VARIABLE_COUNT} variables go with it. You can undo it right after." })
     end
     render Chadcn::AlertDialog::Footer.new do
       render(Chadcn::AlertDialog::Cancel.new { "Cancel" })
