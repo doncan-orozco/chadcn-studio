@@ -36,6 +36,16 @@ class Components::Editor::ExportDialog::Body < Components::Base
     div(class: "grid gap-2") do
       div(class: "flex gap-2") { download_buttons }
       span(class: "text-sm text-muted-foreground", role: "status", data: { testid: "download-css-status", editor__export_target: "downloadStatus" })
+      next_steps
+    end
+  end
+
+  # Hidden until a download starts (the controller shows it), and gone again when the dialog closes: where the file goes, and the
+  # import command as the alternative when the theme has one.
+  def next_steps
+    div(class: "grid gap-1 text-sm text-muted-foreground", hidden: true, data: { testid: "download-next", editor__export_target: "afterDownload" }) do
+      p { @presenter.css.save_instruction }
+      p { @presenter.css.import_alternative } if @presenter.css.import_alternative
     end
   end
 
