@@ -60,16 +60,16 @@ class ThemesControllerTest < ActionDispatch::IntegrationTest
     GenerateThemeJob.client = nil
   end
 
-  test "GET /themes/new shows only the not-set-up line while generation is off" do
+  test "GET /themes/new says describing is not set up right under the h1, above the color card, and offers no field" do
     key = ENV.delete("ANTHROPIC_API_KEY")
     get new_theme_path
 
-    assert_select "#describe #generation_status[role=status].text-muted-foreground", text: /ANTHROPIC_API_KEY/
-    assert_select "#describe [role=alert], #describe [data-slot=alert]", count: 0
-    assert_select "#describe form", count: 0
+    assert_select "h1 + [data-testid=setup-note]", text: /not set up in this studio.*ANTHROPIC_API_KEY/
+    assert_select "#describe", count: 0
+    assert_select "[role=alert], [data-slot=alert]", count: 0
+    assert_select "form[data-testid=generation-form], [data-testid=generate], #generation-prompt", count: 0
     assert_no_match(/Claude picks the colors/, response.body)
     assert_no_match(/Or describe it/, response.body)
-    assert_select "#describe input, #describe [data-testid=generate]", count: 0
   ensure
     ENV["ANTHROPIC_API_KEY"] = key if key
   end

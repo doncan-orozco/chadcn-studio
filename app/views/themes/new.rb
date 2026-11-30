@@ -15,6 +15,7 @@ class Views::Themes::New < Views::Base
     content_for(:title, Core::Presenter::Base.document_title("New theme"))
     div(class: "mx-auto max-w-xl space-y-6 p-6") do
       h1(class: "text-2xl font-semibold tracking-tight") { "New theme" }
+      render Components::Shared::SetupNote.new(text: @intake.setup_note)
       render Chadcn::Card.new do |card|
         card.header do
           card.title { "Name and brand color" }
@@ -22,15 +23,19 @@ class Views::Themes::New < Views::Base
         end
         card.content { render Views::Themes::New::Form.new(@theme, primary_example: PRIMARY_EXAMPLE) }
       end
-      render Chadcn::Card.new(id: "describe") do |card|
-        if @intake.title
-          card.header do
-            card.title { @intake.title }
-            card.description { @intake.description } if @intake.description
-          end
-        end
-        card.content { render Components::Editor::GenerationPanel.new(panel: @intake, primary: true) }
+      describe_card if @intake.configured?
+    end
+  end
+
+  private
+
+  def describe_card
+    render Chadcn::Card.new(id: "describe") do |card|
+      card.header do
+        card.title { @intake.title }
+        card.description { @intake.description }
       end
+      card.content { render Components::Editor::GenerationPanel.new(panel: @intake, primary: true) }
     end
   end
 end

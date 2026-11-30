@@ -11,6 +11,7 @@ class Generations::Presenter::IntakeTest < ActiveSupport::TestCase
     assert_equal "generation[prompt]", intake.prompt_param
     assert_equal "calm blue", intake.prompt
     assert_nil intake.status
+    assert_nil intake.setup_note
     assert_equal "Or describe it", intake.title
     assert_includes intake.description, "Claude picks the colors"
   end
@@ -21,7 +22,8 @@ class Generations::Presenter::IntakeTest < ActiveSupport::TestCase
     refute_predicate intake, :configured?
     assert_nil intake.title
     assert_nil intake.description
-    assert_predicate intake.status, :failed?
-    assert_includes intake.status.message, "ANTHROPIC_API_KEY"
+    assert_nil intake.status
+    assert_includes intake.setup_note, "not set up in this studio"
+    assert_includes intake.setup_note, "ANTHROPIC_API_KEY"
   end
 end

@@ -38,6 +38,11 @@ class Themes::Presenter::ListTest < ActiveSupport::TestCase
     refute_predicate Themes::Presenter::List.new(Theme.all, configured: false, base_url: BASE), :describable?
   end
 
+  test "a studio that cannot generate says so as one note; one that can says nothing" do
+    assert_nil Themes::Presenter::List.new(Theme.all, configured: true, base_url: BASE).setup_note
+    assert_includes Themes::Presenter::List.new(Theme.all, configured: false, base_url: BASE).setup_note, "not set up in this studio"
+  end
+
   test "one theme is singular" do
     assert_equal "1 theme, newest first.", Themes::Presenter::List.new(Theme.where(slug: "zinc"), base_url: BASE).summary
   end

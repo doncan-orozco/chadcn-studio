@@ -21,6 +21,9 @@ class Generations::Presenter::Status < Core::Presenter::Base
   UNRETRYABLE = %w[not_configured capped throttled busy prompt].freeze
   private_constant :UNRETRYABLE
 
+  # The note a page shows in place of the way to describe when the studio has no API key.
+  def self.setup_note = MESSAGES.fetch("not_configured")
+
   # `failure` is a code for a generation that never started (a prompt that was refused by the form).
   def initialize(generation, failure: nil)
     super(generation)
