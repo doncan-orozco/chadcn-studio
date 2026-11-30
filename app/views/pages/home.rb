@@ -24,7 +24,7 @@ class Views::Pages::Home < Views::Base
   def actions
     div(class: "space-y-3") do
       div(class: "flex flex-wrap items-center gap-3") do
-        render Chadcn::Button.new(as_child: :a, href: new_theme_path) { "Create theme" }
+        render Chadcn::Button.new(as_child: :a, href: new_theme_path) { "Create theme from a color" }
         render Components::Editor::DescribeLink.new if @presenter.describable?
       end
       render Components::Shared::SetupNote.new(text: @presenter.setup_note)

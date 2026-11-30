@@ -5,7 +5,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "main a[href=?]", new_theme_path, text: "Create theme"
+    assert_select "main a[href=?]", new_theme_path, text: "Create theme from a color"
     assert_select "main a", text: "Browse themes", count: 0
     assert_select "main a", text: "Browse components", count: 0
   end
@@ -77,7 +77,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     nodes = css_select("main h1, main h2, main a")
     title = nodes.index { |node| node.name == "h1" }
-    create = nodes.index { |node| node.name == "a" && node.text.strip == "Create theme" }
+    create = nodes.index { |node| node.name == "a" && node.text.strip == "Create theme from a color" }
     heading = nodes.index { |node| node.name == "h2" && node.text.strip == "Your themes" }
 
     assert title && create && heading, "expected the h1, Create theme and the Your themes heading on home"
@@ -116,7 +116,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h2", text: "Your themes", count: 0
-    assert_select "main a[href=?]", new_theme_path, text: "Create theme"
+    assert_select "main a[href=?]", new_theme_path, text: "Create theme from a color"
   end
 
   test "home does not offer describing a theme while generation is off" do
