@@ -24,12 +24,14 @@ class Themes::Operation::Restore < Core::Operation
 
   private
 
-  # The first restore wins: the snapshot is read and deleted, so a replay or a second tab finds it gone.
+  # The first restore wins: the snapshot is read and its delete is the arbiter, so a replay or a second tab finds it gone.
+  # Anything but a Hash in the store is no snapshot.
   def claim(key)
     return if key.blank?
 
     store_key = Themes::Service::UndoToken.store_key(key)
-    @store.read(store_key).tap { @store.delete(store_key) }
+    snapshot = @store.read(store_key)
+    snapshot if snapshot.is_a?(Hash) && @store.delete(store_key)
   end
 
   def derive(inputs)

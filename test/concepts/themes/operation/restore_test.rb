@@ -43,6 +43,19 @@ class Themes::Operation::RestoreTest < ActiveSupport::TestCase
     assert_equal :expired, restore.call(token: token).failure[:code]
   end
 
+  test "a store whose delete does not confirm gives no snapshot: :expired and nothing saved" do
+    token = stash(themes(:zinc))
+    @store.define_singleton_method(:delete) { |*| false }
+
+    assert_no_difference("Theme.count") { assert_equal :expired, restore.call(token: token).failure[:code] }
+  end
+
+  test "a malformed cached snapshot fails with :expired" do
+    @store.write(Themes::Service::UndoToken.store_key("bad"), "not a snapshot")
+
+    assert_no_difference("Theme.count") { assert_equal :expired, restore.call(token: Themes::Service::UndoToken.issue("bad")).failure[:code] }
+  end
+
   test "a missing or forged token fails with :expired" do
     assert_equal :expired, restore.call(token: nil).failure[:code]
     assert_equal :expired, restore.call(token: "nope").failure[:code]
