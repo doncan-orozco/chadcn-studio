@@ -11,7 +11,7 @@ class Components::Editor::AdvancedOverrides < Components::Base
   def view_template
     div(class: "grid gap-4") do
       p(class: "text-sm text-muted-foreground", data: { testid: "overrides-note" }) do
-        "Type a hex color to pin a variable; the text already in a field is the color the rule gives. Clear a field to follow the rule again. Closing this panel keeps your overrides; Save the theme to store them."
+        "Type a hex color to pin a variable; an empty field shows, in grey, the color the rule gives. Clear a field to follow the rule again. Closing this panel keeps your overrides; Save the theme to store them."
       end
       render Chadcn::Tabs.new(default_value: @group.modes.first) do |tabs|
         tabs.list(aria: { label: "Mode" }) do

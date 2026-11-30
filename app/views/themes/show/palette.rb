@@ -33,16 +33,16 @@ class Views::Themes::Show::Palette < Views::Base
         div(class: "font-medium") { row.label }
         div(class: "font-mono text-xs text-muted-foreground") { row.name }
       end
-      table.cell { value(row.light, row.light_hex, row.light_style) }
-      table.cell { value(row.dark, row.dark_hex, row.dark_style) }
+      table.cell { value(row.light, row.light_readable, row.light_style) }
+      table.cell { value(row.dark, row.dark_readable, row.dark_style) }
     end
   end
 
-  def value(text, hex, style)
+  def value(text, readable, style)
     div(class: "flex items-center gap-2") do
       span(class: "size-4 shrink-0 rounded-sm border border-foreground/40", style: style, aria: { hidden: "true" }) if style
       div(class: "grid font-mono text-xs") do
-        span(class: "text-foreground") { hex } if hex
+        span(class: "text-foreground") { readable } if readable
         span(class: "text-muted-foreground") { text }
       end
     end

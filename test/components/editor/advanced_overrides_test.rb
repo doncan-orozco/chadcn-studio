@@ -28,11 +28,11 @@ class Components::Editor::AdvancedOverridesTest < ActiveSupport::TestCase
     assert page.has_css?("input[data-editor--override-swatch-target='input']", count: rows, visible: :all)
   end
 
-  test "placeholders are the derived color as hex, except the translucent ones hex cannot say" do
+  test "placeholders are the derived color as hex, with the opacity beside a translucent one" do
     page = Capybara.string(Components::Editor::AdvancedOverrides.new(group: @group).call)
 
     assert_match(/\A#\h{6}\z/, page.find_by_id("override-light-border")[:placeholder])
-    assert_match(%r{\Aoklch\(.+/ \d+%\)\z}, page.find_by_id("override-dark-border", visible: :all)[:placeholder])
+    assert_match(/\A#\h{6} at \d+% opacity\z/, page.find_by_id("override-dark-border", visible: :all)[:placeholder])
   end
 
   test "opens on Light with a Light and Dark switch, and keeps both modes' fields in the form" do
@@ -56,6 +56,9 @@ class Components::Editor::AdvancedOverridesTest < ActiveSupport::TestCase
     page = Capybara.string(Components::Editor::AdvancedOverrides.new(group: @group).call)
     note = page.find("[data-testid=overrides-note]")
 
+    assert_no_match(/oklch/i, note.text)
+    assert_includes note.text, "an empty field shows, in grey, the color the rule gives"
+    assert_no_match(/as typed|text already in a field/i, note.text)
     assert_includes note.text, "Closing this panel keeps your overrides"
     assert_includes note.text, "Save the theme to store them"
   end

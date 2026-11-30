@@ -27,8 +27,8 @@ class Themes::Presenter::GroupTest < ActiveSupport::TestCase
     row = Themes::Presenter::Group.new(@theme, key: "brand").rows.find { |candidate| candidate.name == "--primary" }
 
     assert_equal "Brand color", row.label
-    assert_equal Themes::Oklch.parse(@theme.light["primary"]).to_hex, row.light_hex
-    assert_equal Themes::Oklch.parse(@theme.dark["primary"]).to_hex, row.dark_hex
+    assert_equal Themes::Oklch.parse(@theme.light["primary"]).to_hex, row.light_readable
+    assert_equal Themes::Oklch.parse(@theme.dark["primary"]).to_hex, row.dark_readable
   end
 
   test "the brand variables are the ones the brand group lists" do
@@ -163,11 +163,11 @@ class Themes::Presenter::GroupTest < ActiveSupport::TestCase
     assert_equal Themes::Oklch.parse("oklch(0.55 0.2 250)").to_hex, Themes::Presenter::Group.new(@theme, key: "brand").hex
   end
 
-  test "an override's placeholder is the derived color as hex, or the derived value when it is not a color" do
+  test "an override's placeholder is the derived color as hex (with its opacity when translucent), or the derived value when it is not a color" do
     row = Themes::Presenter::Group::Override.new(mode: "light", name: "--ring", label: "Focus ring", derived: "oklch(1 0 0)", value: "", style: nil, field_name: "n", field_id: "i")
 
     assert_equal "#ffffff", row.placeholder
     assert_equal "not a color", row.with(derived: "not a color").placeholder
-    assert_equal "oklch(1 0 0 / 10%)", row.with(derived: "oklch(1 0 0 / 10%)").placeholder
+    assert_equal "#ffffff at 10% opacity", row.with(derived: "oklch(1 0 0 / 10%)").placeholder
   end
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# The variables of a group with their light and dark values, stacked so a long oklch() wraps inside the popover instead of
-# running past it; replaced by the derivation stream.
+# The variables of a group with their light and dark values as hex (the stored oklch on hover), stacked so a long value wraps
+# inside the popover instead of running past it; replaced by the derivation stream.
 class Components::Editor::VariableRows < Components::Base
   def initialize(rows:)
     @rows = rows
@@ -22,21 +22,19 @@ class Components::Editor::VariableRows < Components::Base
         span(class: "font-mono text-muted-foreground") { row.name }
       end
       div(class: "grid min-w-0 gap-1 text-muted-foreground") do
-        value("light", "Light #{row.name}", row.light, row.light_style, row.light_hex)
-        value("dark", "Dark #{row.name}", row.dark, row.dark_style, row.dark_hex)
+        value("light", "Light #{row.name}", row.light, row.light_style, row.light_readable)
+        value("dark", "Dark #{row.name}", row.dark, row.dark_style, row.dark_readable)
       end
     end
   end
 
-  # The hex first, as a person types it, then the oklch the theme stores; both stay as text so either can be copied.
-  def value(mode, label, text, style, hex)
+  # The hex as a person types it (the stored value when it is not a color, like the radius); the oklch the theme stores is the
+  # hover title. The text stays selectable so it can be copied.
+  def value(mode, label, text, style, readable)
     span(class: "flex min-w-0 items-start gap-1") do
       span(class: "w-9 shrink-0 font-sans") { mode.capitalize }
       swatch(style, label)
-      span(class: "grid min-w-0") do
-        span(class: "font-mono text-foreground select-all") { hex } if hex
-        span(class: "min-w-0 font-mono break-all select-all", data: { value: mode }, title: label) { text }
-      end
+      span(class: "min-w-0 font-mono break-all select-all text-foreground", data: { value: mode }, title: readable ? "#{label}: #{text}" : label) { readable || text }
     end
   end
 
