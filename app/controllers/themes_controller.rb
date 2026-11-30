@@ -3,7 +3,7 @@ class ThemesController < ApplicationController
   skip_before_action :leave_landing, only: :edit
 
   def index
-    render Views::Themes::Index.new(Themes::Presenter::List.new(Themes::Query::Recent.call, base_url: request.base_url, fresh_ids: fresh_theme_ids), deleted: flash[:deleted])
+    render Views::Themes::Index.new(Themes::Presenter::List.new(Themes::Query::Recent.call, base_url: request.base_url, fresh_ids: fresh_theme_ids, deleted: flash[:deleted], undo_token: flash[:undo]))
   end
 
   def show
@@ -45,7 +45,9 @@ class ThemesController < ApplicationController
 
     if result.success?
       # One message, in the theme's own words: `deleted` is the lasting line the list shows (the layout keeps it out of the toaster), so there is no toast beside it.
-      flash[:deleted] = "#{result.value![:model].name} deleted"
+      payload = result.value!
+      flash[:deleted] = "#{payload[:model].name} deleted"
+      flash[:undo] = payload[:undo_token]
       redirect_to themes_path, status: :see_other
     else
       redirect_to theme_path(result.failure[:model]), alert: "Theme could not be deleted", status: :see_other

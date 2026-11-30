@@ -136,6 +136,20 @@ class ThemesTest < ApplicationSystemTestCase
     assert_not Theme.exists?(zinc.id)
   end
 
+  test "Undo after a delete brings the theme back with its variables" do
+    sunset = Themes::Operation::Create.new.call(name: "Sunset", primary: "oklch(0.7 0.15 40)").value![:model]
+    with_cache do
+      visit themes_path
+      within(:testid, "theme-card", text: "Sunset") { find("button[aria-label='Delete Sunset']").click }
+      confirm_delete("Sunset")
+      find(:testid, "undo-delete").click
+
+      assert_current_path themes_path
+      assert_selector :testid, "theme-card", text: "Sunset"
+      assert_equal sunset.light, Theme.find_by!(slug: sunset.slug).light
+    end
+  end
+
   test "home puts the Create theme button above the saved themes, the only default button on the page" do
     visit root_path
     list_top = evaluate_script("document.querySelector(\"ul[aria-label='Your themes']\").getBoundingClientRect().top")
@@ -180,7 +194,7 @@ class ThemesTest < ApplicationSystemTestCase
     dialog = find("[role=alertdialog]")
 
     assert_equal "Delete Zinc?", find(id: dialog["aria-labelledby"]).text
-    assert_equal "Its 32 variables will be lost. This cannot be undone.", find(id: dialog["aria-describedby"]).text
+    assert_equal "Its 32 variables go with it. You can undo it right after deleting.", find(id: dialog["aria-describedby"]).text
     assert_equal "Cancel", evaluate_script("document.activeElement.textContent")
     assert_equal "Delete Zinc", dialog.find(:testid, "confirm-delete").text
   end

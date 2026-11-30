@@ -3,9 +3,8 @@
 class Views::Themes::Index < Views::Base
   include Phlex::Rails::Helpers::ContentFor
 
-  def initialize(presenter, deleted: nil)
+  def initialize(presenter)
     @presenter = presenter
-    @deleted = deleted
   end
 
   def view_template
@@ -29,11 +28,14 @@ class Views::Themes::Index < Views::Base
 
   private
 
-  # The one confirmation of a delete (no toast says it too): it names the theme and stays until the next visit.
+  # The one confirmation of a delete (no toast says it too): it names the theme, offers Undo and stays until the next visit.
   def deleted_status
-    return if @deleted.blank?
+    return unless @presenter.deleted?
 
-    p(role: "status", class: "rounded-md border bg-muted px-3 py-2 text-sm", data: { testid: "deleted-status" }) { @deleted }
+    div(class: "flex items-center justify-between gap-3 rounded-md border bg-muted px-3 py-2 text-sm") do
+      p(role: "status", data: { testid: "deleted-status" }) { @presenter.deleted }
+      render Components::Themes::UndoButton.new(action: restorations_path, token: @presenter.undo_token) if @presenter.undo?
+    end
   end
 
   def cards

@@ -232,6 +232,27 @@ class ThemesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=deleted-status]", count: 0
   end
 
+  test "after DELETE the list offers Undo" do
+    sunset = Themes::Operation::Create.new.call(name: "Sunset", primary: "oklch(0.7 0.15 40)").value![:model]
+    with_cache { delete theme_path(sunset) }
+    follow_redirect!
+
+    assert_select "form[action=?] button[data-testid=undo-delete]", restorations_path, text: "Undo"
+  end
+
+  test "DELETE of a theme with every variable pinned still redirects and offers Undo (the snapshot is not in the cookie)" do
+    pins = Chadcn::Theme::REQUIRED.index_with { "oklch(0.55 0.123456 250.123456)" }
+    theme = themes(:zinc)
+    theme.update_columns(name: "N" * 80, inputs: theme.inputs.merge("overrides" => { "light" => pins, "dark" => pins }))
+
+    with_cache { delete theme_path(theme) }
+
+    assert_response :see_other
+    follow_redirect!
+
+    assert_select "button[data-testid=undo-delete]", text: "Undo"
+  end
+
   test "the list has no deleted status by default" do
     get themes_path
 

@@ -13,5 +13,14 @@ module ActiveSupport
     fixtures :all
 
     # Add more helper methods to be used by all tests here...
+
+    # The test environment's store is :null_store; flows that keep something in Rails.cache run on a real one for the block.
+    def with_cache(store = ActiveSupport::Cache::MemoryStore.new)
+      original = Rails.cache
+      Rails.cache = store
+      yield store
+    ensure
+      Rails.cache = original
+    end
   end
 end

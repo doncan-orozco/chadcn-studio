@@ -11,6 +11,7 @@ Rails.application.routes.draw do
 
   resources :generations, only: :create
   resources :derivations, only: :create, module: :themes
+  resources :restorations, only: :create, module: :themes
 
   # The public URL `chadcn:theme:import` consumes: /t/<slug>.css (shadcn theme.css) and /t/<slug>.json.
   get "t/:slug", to: "themes/exports#show", as: :theme_export, constraints: { format: /css|json/ }
