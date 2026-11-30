@@ -23,6 +23,22 @@ class EditorSlidersTest < ApplicationSystemTestCase
     assert_no_selector "[data-testid=primary-lightness] [role=slider][aria-valuetext='#{before}']"
   end
 
+  test "the neutral tint slider says its percent live, names its ends and is described by its hint" do
+    find(:testid, "group-surfaces").click
+    thumb = find(:testid, "neutral-tint").find("[role=slider]")
+    before = find(:testid, "neutral-tint-value").text
+
+    assert_match(/\A\d+%\z/, before)
+    assert_equal before, thumb["aria-valuetext"]
+    assert_equal "neutral-tint-hint", thumb["aria-describedby"]
+    within(:testid, "neutral-tint-ends") { assert_text "Gray" and assert_text "Brand color" }
+    thumb.execute_script("this.focus()")
+    page.driver.browser.keyboard.type(:Right)
+
+    assert_no_selector "[data-testid=neutral-tint-value]", text: before
+    assert_selector "[data-testid=neutral-tint] [role=slider][aria-valuetext='#{find(:testid, "neutral-tint-value").text}']"
+  end
+
   test "the Surfaces popover holds its slider and its values inside its box" do
     find(:testid, "group-surfaces").click
 

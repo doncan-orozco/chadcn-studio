@@ -68,6 +68,36 @@ class Components::Editor::SliderFieldTest < ActiveSupport::TestCase
     assert_not_includes render_field, "slider-speech"
   end
 
+  test "a slider with ends and a hint names both ends under the track and links the hint to the thumb" do
+    html = render_field(speak: Components::Editor::SliderField::Speech.new(scale: 100, unit: "%", readout: true), ends: %w[Gray Brand\ color], hint: "How much brand color tints the surfaces")
+    doc = Nokogiri::HTML5.fragment(html)
+
+    assert_equal [ "Gray", "Brand color" ], doc.css("[data-testid=radius-ends] span").map(&:text)
+    assert_equal "How much brand color tints the surfaces", doc.at_css("#radius-hint").text
+    assert_equal "radius-hint", doc.at_css("[data-controller=editor--slider-speech]")["data-editor--slider-speech-describedby-value"]
+  end
+
+  test "a speech with a readout shows the spoken value in the label and updates it as the slider moves" do
+    html = render_field(speak: Components::Editor::SliderField::Speech.new(scale: 100, unit: "%", readout: true), value: 0.4)
+    output = Nokogiri::HTML5.fragment(html).at_css("#radius-label ~ output")
+
+    assert_equal "40%", output.text
+    assert_equal "radius-value", output["data-testid"]
+    assert_equal "readout", output["data-editor--slider-speech-target"]
+  end
+
+  test "a hint needs speak to reach the thumb" do
+    assert_raises(ArgumentError) { render_field(hint: "x") }
+  end
+
+  test "a speech without a readout and a slider without ends or hint add nothing" do
+    html = render_field(speak: Components::Editor::SliderField::Speech.new(scale: 100, unit: "%"))
+
+    assert_not_includes html, "<output"
+    assert_not_includes html, "radius-ends"
+    assert_not_includes html, "describedby"
+  end
+
   test "the thumb is named by the label" do
     thumb = Nokogiri::HTML5.fragment(render_field).at_css("[role=slider]")
 
