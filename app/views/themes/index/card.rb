@@ -11,6 +11,7 @@ class Views::Themes::Index::Card < Views::Base
         card.title { @card.name }
         card.description(class: "flex items-center gap-2") do
           span { @card.created_label }
+          render Chadcn::Badge.new(variant: "outline", data: { testid: "new-badge" }) { "New" } if @card.fresh?
           render Chadcn::Badge.new(variant: @card.badge_variant) { @card.status_label }
         end
       end
@@ -18,7 +19,7 @@ class Views::Themes::Index::Card < Views::Base
       card.footer(class: "justify-end") do
         div(class: "flex items-center gap-2") do
           # The one control to the editor: the title is plain text.
-          render Chadcn::Button.new(as_child: :a, href: @card.edit_path, variant: "outline", size: "sm", aria: { label: @card.edit_label }) { @card.edit_text }
+          render Chadcn::Button.new(as_child: :a, href: @card.edit_path, variant: "outline", size: "sm", aria: { label: @card.edit_label }, data: @card.edit_link_data) { @card.edit_text }
           render Components::Editor::ExportDialog.new(presenter: @card.sharing, compact: true)
           render Components::Themes::DeleteButton.new(theme_id: @card.id, label: "Delete #{@card.name}", size: "sm")
         end

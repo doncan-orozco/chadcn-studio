@@ -1,10 +1,13 @@
 class ThemesController < ApplicationController
+  # The editor decides about its own landing (see #edit).
+  skip_before_action :leave_landing, only: :edit
+
   def index
-    render Views::Themes::Index.new(Themes::Presenter::List.new(Themes::Query::Recent.call, base_url: request.base_url), deleted: flash[:deleted])
+    render Views::Themes::Index.new(Themes::Presenter::List.new(Themes::Query::Recent.call, base_url: request.base_url, fresh_ids: fresh_theme_ids), deleted: flash[:deleted])
   end
 
   def show
-    render Views::Themes::Show.new(Themes::Presenter::Show.new(theme))
+    render Views::Themes::Show.new(Themes::Presenter::Show.new(theme, fresh: fresh_theme_ids.include?(theme.id)))
   end
 
   def new
@@ -22,6 +25,7 @@ class ThemesController < ApplicationController
   end
 
   def edit
+    acknowledge_landing(theme)
     render Views::Themes::Edit.new(Themes::Presenter::Editor.new(theme))
   end
 

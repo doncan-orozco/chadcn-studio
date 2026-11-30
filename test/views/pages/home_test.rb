@@ -23,10 +23,28 @@ class Views::Pages::HomeTest < ActiveSupport::TestCase
     assert_equal 1, page.css("a").count { |link| link.text.strip == "Describe a theme" }
   end
 
+  test "a fresh theme's row link opts out of prefetch, so the opening reaches the server" do
+    fresh = themes(:slate)
+    page = render_home(themes: Theme.all, fresh_ids: [ fresh.id ])
+
+    assert_equal "false", page.at_css("a[href='#{edit_path(fresh)}']")["data-turbo-prefetch"]
+  end
+
+  test "a theme that is not fresh keeps the default prefetch" do
+    fresh = themes(:slate)
+    seen = themes(:zinc)
+    page = render_home(themes: Theme.all, fresh_ids: [ fresh.id ])
+
+    assert page.at_css("a[href='#{edit_path(seen)}']")
+    assert_nil page.at_css("a[href='#{edit_path(seen)}']")["data-turbo-prefetch"]
+  end
+
   private
 
-  def render_home(configured:)
-    presenter = Themes::Presenter::List.new(Theme.none, configured: configured, base_url: BASE)
+  def edit_path(theme) = Rails.application.routes.url_helpers.edit_theme_path(theme)
+
+  def render_home(configured: true, themes: Theme.none, fresh_ids: [])
+    presenter = Themes::Presenter::List.new(themes, configured: configured, base_url: BASE, fresh_ids: fresh_ids)
     Nokogiri::HTML5.fragment(ApplicationController.render(Views::Pages::Home.new(presenter), layout: false))
   end
 end
