@@ -9,6 +9,13 @@ class Themes::Operation::DestroyTest < ActiveSupport::TestCase
     assert_empty Generation.where(theme_id: theme.id)
   end
 
+  test "returns a token that brings the deleted theme back" do
+    theme = themes(:zinc)
+    token = Themes::Operation::Destroy.new.call(model: theme).value![:undo_token]
+
+    assert_equal theme.slug, Themes::Service::UndoToken.read(token)["slug"]
+  end
+
   test "a refused destroy fails with :not_destroyed" do
     theme = themes(:zinc)
     theme.define_singleton_method(:destroy) { false }

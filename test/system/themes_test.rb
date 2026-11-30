@@ -192,7 +192,7 @@ class ThemesTest < ApplicationSystemTestCase
     dialog = find("[role=alertdialog]")
 
     assert_equal "Delete Zinc?", find(id: dialog["aria-labelledby"]).text
-    assert_equal "Its 32 variables go with it. You can undo it right after.", find(id: dialog["aria-describedby"]).text
+    assert_equal "Its 32 variables go with it. You can undo it right after deleting.", find(id: dialog["aria-describedby"]).text
     assert_equal "Cancel", evaluate_script("document.activeElement.textContent")
     assert_equal "Delete Zinc", dialog.find(:testid, "confirm-delete").text
   end

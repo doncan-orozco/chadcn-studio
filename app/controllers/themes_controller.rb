@@ -45,9 +45,9 @@ class ThemesController < ApplicationController
 
     if result.success?
       # One message, in the theme's own words: `deleted` is the lasting line the list shows (the layout keeps it out of the toaster), so there is no toast beside it.
-      model = result.value![:model]
-      flash[:deleted] = "#{model.name} deleted"
-      flash[:undo] = Themes::Service::UndoToken.issue(model)
+      payload = result.value!
+      flash[:deleted] = "#{payload[:model].name} deleted"
+      flash[:undo] = payload[:undo_token]
       redirect_to themes_path, status: :see_other
     else
       redirect_to theme_path(result.failure[:model]), alert: "Theme could not be deleted", status: :see_other

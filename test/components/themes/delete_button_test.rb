@@ -27,7 +27,7 @@ class Components::Themes::DeleteButtonTest < ActiveSupport::TestCase
     confirm = page.at_css("[data-testid=confirm-delete]")
 
     assert_equal "Delete Zinc?", page.at_css("[data-slot=alert-dialog-title]").text
-    assert_equal "Its 32 variables go with it. You can undo it right after.", page.at_css("[data-slot=alert-dialog-description]").text
+    assert_equal "Its 32 variables go with it. You can undo it right after deleting.", page.at_css("[data-slot=alert-dialog-description]").text
     assert_equal "Cancel", page.at_css("[data-slot=alert-dialog-cancel]").text
     assert_equal "Delete Zinc", confirm.text
     assert_equal "submit", confirm["type"]

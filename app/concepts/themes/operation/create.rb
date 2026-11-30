@@ -4,8 +4,7 @@
 # passes `Derive` (theme-science R5).
 class Themes::Operation::Create < Core::Operation
   FALLBACK_SLUG = "theme"
-  SLUG_ATTEMPTS = 3
-  private_constant :FALLBACK_SLUG, :SLUG_ATTEMPTS
+  private_constant :FALLBACK_SLUG
 
   def initialize(derive: Themes::Operation::Derive.new)
     @derive = derive
@@ -40,16 +39,9 @@ class Themes::Operation::Create < Core::Operation
     theme.errors[:name].dup.tap { theme.errors.clear }
   end
 
-  # The unique index is the arbiter: a lost slug race takes the next free slug, a bounded number of times.
-  def persist(theme, attempt: 1)
-    theme.slug = Themes::Service::UniqueSlug.call(theme.name.parameterize.presence || FALLBACK_SLUG)
-    return Success(theme) if theme.save
-    return persist(theme, attempt: attempt + 1) if theme.errors.of_kind?(:slug, :taken) && attempt < SLUG_ATTEMPTS
+  def persist(theme)
+    return Success(theme) if Themes::Service::SlugPersister.call(theme, theme.name.parameterize.presence || FALLBACK_SLUG)
 
     Failure(model: theme, errors: model_errors(theme), code: :invalid)
-  rescue ActiveRecord::RecordNotUnique
-    raise if attempt >= SLUG_ATTEMPTS
-
-    persist(theme, attempt: attempt + 1)
   end
 end
