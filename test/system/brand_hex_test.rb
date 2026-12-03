@@ -68,15 +68,68 @@ class BrandHexTest < ApplicationSystemTestCase
     type_hex "#0f766e"
 
     assert_selector :testid, "brand-hex", text: "#0f766e"
-    execute_script("window.sameDocument = true; Turbo.visit(arguments[0])", root_path)
-
-    assert_no_field "Hex"
-
-    page.go_back
+    leave_and_come_back
 
     assert_field "Hex", with: "#0f766e"
     assert_field "Pick a color", with: "#0f766e"
     assert evaluate_script("window.sameDocument"), "a Turbo restoration, not a full load"
+  end
+
+  test "Enter on the untouched Hex field of a saved theme changes nothing" do
+    find_field("Hex").send_keys(:enter)
+
+    assert_no_selector :testid, "unsaved"
+
+    type_hex "#123456" # a request Enter had sent would be logged before this one's swatch shows
+
+    assert_selector :testid, "brand-hex", text: "#123456"
+    assert_equal 1, derivation_requests.size
+  end
+
+  test "back on a restored editor, Enter sends the color shown again" do
+    type_hex "#0f766e"
+
+    assert_selector :testid, "brand-hex", text: "#0f766e"
+    leave_and_come_back
+    sent = derivation_requests.size
+    find_field("Hex").send_keys(:enter)
+    type_hex "#123456"
+
+    assert_selector :testid, "brand-hex", text: "#123456"
+    assert_equal sent + 2, derivation_requests.size
+    assert evaluate_script("window.sameDocument"), "a Turbo restoration, not a full load"
+  end
+
+  test "a color whose derivation was cut off by leaving the editor applies on Enter after coming back" do
+    held = hold_first_derivation
+    type_hex "#0f766e"
+
+    assert_selector :testid, "unsaved"
+    assert held.pop(timeout: 10), "the derivation is in flight"
+    leave_and_come_back
+
+    assert_field "Hex", with: "#0f766e"
+    assert_no_selector :testid, "brand-hex", text: "#0f766e"
+
+    find_field("Hex").send_keys(:enter)
+
+    assert_selector :testid, "brand-hex", text: "#0f766e"
+    assert_match(/\Aoklch\(0\.511 /, preview_primary)
+  end
+
+  test "a color whose derivation was rejected applies on Enter once the cause is gone" do
+    radius = "document.querySelector('input[name=\"theme[inputs][radius]\"]')"
+    valid = evaluate_script("#{radius}.value")
+    execute_script("#{radius}.value = 'wide'")
+    type_hex "#0f766e"
+
+    assert_selector :testid, "editor-errors", text: /radius/i
+    assert_no_selector :testid, "brand-hex", text: "#0f766e"
+
+    execute_script("#{radius}.value = arguments[0]", valid)
+    find_field("Hex").send_keys(:enter)
+
+    assert_selector :testid, "brand-hex", text: "#0f766e"
   end
 
   test "the error of a refused value goes away as soon as it is edited" do
@@ -142,6 +195,29 @@ class BrandHexTest < ApplicationSystemTestCase
     field = find_field("Hex")
     field.execute_script("this.select()")
     field.send_keys(*text.chars)
+  end
+
+  def leave_and_come_back
+    execute_script("window.sameDocument = true; Turbo.visit(arguments[0])", root_path)
+
+    assert_no_field "Hex"
+
+    page.go_back
+  end
+
+  # The first request to /derivations is paused and never answered; the queue receives it once the browser has sent it.
+  def hold_first_derivation
+    held = Thread::Queue.new
+    browser = page.driver.browser
+    browser.network.intercept(pattern: "*/derivations*")
+    first = true
+    browser.on(:request) do |request|
+      next request.continue unless first
+
+      first = false
+      held << request
+    end
+    held
   end
 
   def preview_primary = evaluate_script("arguments[0].style.getPropertyValue('--primary')", find(:testid, "preview-root")).strip
