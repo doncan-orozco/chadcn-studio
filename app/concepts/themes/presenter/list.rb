@@ -29,7 +29,7 @@ class Themes::Presenter::List
 
   def intro = describable? ? "Pick a color, or describe a theme, and get a whole shadcn theme." : "Pick a color and get a whole shadcn theme."
 
-  def title = "Themes"
+  def title = "All themes"
   def document_title = Core::Presenter::Base.document_title(title)
   def empty? = cards.empty?
   def summary = empty? ? "No themes yet." : "#{cards.size} #{cards.size == 1 ? 'theme' : 'themes'}, newest first."

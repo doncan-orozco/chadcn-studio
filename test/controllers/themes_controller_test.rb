@@ -295,7 +295,7 @@ class ThemesControllerTest < ActionDispatch::IntegrationTest
   test "each themes page sets its own browser title, as the editor does" do
     get themes_path
 
-    assert_select "title", text: "Themes - Chadcn Studio"
+    assert_select "title", text: "All themes - Chadcn Studio"
 
     get new_theme_path
 

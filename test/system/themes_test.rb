@@ -35,11 +35,12 @@ class ThemesTest < ApplicationSystemTestCase
     GenerateThemeJob.client = nil
   end
 
-  test "the header's Themes link opens the list from home" do
+  test "the header's All themes link opens the list of that name from home" do
     visit root_path
-    within("header") { click_on "Themes" }
+    within("header") { click_on "All themes" }
 
     assert_current_path themes_path
+    assert_selector "main h1", text: "All themes", exact_text: true
     assert_selector :testid, "theme-card", minimum: 1
   end
 

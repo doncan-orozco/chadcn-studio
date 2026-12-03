@@ -3,8 +3,11 @@ require "test_helper"
 class Themes::Presenter::ListTest < ActiveSupport::TestCase
   BASE = "http://example.test"
 
-  test "names the page in the browser title" do
-    assert_equal "Themes - Chadcn Studio", Themes::Presenter::List.new([], base_url: BASE).document_title
+  test "names the page All themes in its heading and the browser title, apart from home's Your themes" do
+    list = Themes::Presenter::List.new([], base_url: BASE)
+
+    assert_equal "All themes", list.title
+    assert_equal "All themes - Chadcn Studio", list.document_title
   end
 
   test "wraps each theme in a card and counts them" do
