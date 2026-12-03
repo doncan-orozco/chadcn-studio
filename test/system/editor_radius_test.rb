@@ -17,25 +17,27 @@ class EditorRadiusTest < ApplicationSystemTestCase
       panel = box_of(find(:testid, "group-radius-panel"))
       column = box_of(find(:testid, "groups"))
 
-      assert_operator panel["width"], :>, 0
       assert_operator panel["height"], :>, 0
-      assert_operator panel["left"], :>=, column["left"]
-      assert_operator panel["right"], :<=, column["right"]
+      assert_in_delta column["left"], panel["left"], 1
+      assert_in_delta column["width"], panel["width"], 1
       assert_operator panel["bottom"], :<=, height
       header_actions.each { |name, element| assert_not overlap?(panel, box_of(element)), "the panel covers #{name}" }
     end
   end
 
-  [ [ 1280, 800 ], [ 800, 800 ] ].each do |width, height|
-    test "the open Advanced panel leaves a rejected derivation's errors in sight at #{width}x#{height}" do
+  [ [ 1280, 800 ], [ 800, 800 ], [ 768, 800 ] ].each do |width, height|
+    test "the open Advanced panel leaves four rejected pairs in sight and stays in the viewport at #{width}x#{height}" do
       page.current_window.resize_to(width, height)
-      visit edit_theme_path(themes(:zinc))
+      find(:testid, "group-radius-panel").send_keys(:escape)
+
+      assert_no_selector :testid, "group-radius-panel"
       find(:testid, "group-advanced").click
+      %w[card-foreground popover-foreground muted-foreground].each { |name| fill_in "override-light-#{name}", with: "oklch(1 0 0)" }
       fill_in "override-light-foreground", with: "oklch(1 0 0)"
       find_field("override-light-foreground").send_keys(:enter)
 
-      assert_selector :testid, "editor-errors", text: "--foreground on --background"
-      # Filling the field scrolled the page; the errors are read from the top of it.
+      assert_selector "#editor-errors li", minimum: 4
+      # Filling the fields scrolled the page; the errors are read from the top of it.
       execute_script("window.scrollTo(0, 0)")
       panel = box_of(find(:testid, "group-advanced-panel"))
       errors = box_of(find(:testid, "editor-errors"))
