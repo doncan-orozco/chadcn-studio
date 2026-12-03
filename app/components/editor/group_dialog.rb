@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# A sidebar entry that opens its group's inputs: a non-modal `Chadcn::Dialog` (a bottom sheet on small screens) whose
-# content is force-mounted into the editor form, so a closed group keeps its fields and the stream can reach them.
+# A sidebar entry that opens its group's inputs: a non-modal `Chadcn::Dialog` (a bottom sheet below `sm`, top right from
+# `sm` to `md`, over the sidebar column from `md` up, so the preview stays in sight) whose content is force-mounted into the
+# editor form, so a closed group keeps its fields and the stream can reach them.
 class Components::Editor::GroupDialog < Components::Base
   CONTAINER = "#editor-panels"
   # The trigger button is the `group/menu-button`. Hovered, active or open (the selected group) it paints --sidebar-accent,
@@ -15,8 +16,13 @@ class Components::Editor::GroupDialog < Components::Base
                "hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 " \
                "focus-visible:outline-none [&::-webkit-details-marker]:hidden"
   TINT_SPEECH = Components::Editor::SliderField::Speech.new(scale: 100, unit: "%", readout: true)
+  # From `md` up: `w-72` and `left-0` mirror the Groups sidebar column. `top-auto` leaves the fixed panel at its static position
+  # in `#editor-panels`, so it starts below the toolbar and the error list however tall they are. The height cap's 18rem reserve
+  # only covers the header, a toolbar of at most two rows and the list as capped by `ErrorList`: a third toolbar row pushes the
+  # panel's bottom past the viewport.
   PANEL = "data-[state=closed]:hidden max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 " \
-          "max-sm:rounded-b-none max-h-[85svh] overflow-y-auto [&>*]:min-w-0 sm:top-24 sm:right-4 sm:left-auto sm:max-w-sm sm:translate-x-0 sm:translate-y-0"
+          "max-sm:rounded-b-none max-h-[85svh] overflow-y-auto [&>*]:min-w-0 sm:top-24 sm:right-4 sm:left-auto sm:max-w-sm sm:translate-x-0 sm:translate-y-0 " \
+          "md:top-auto md:right-auto md:left-0 md:max-h-[calc(100svh-18rem)] md:w-72 md:max-w-72 md:p-4"
 
   def initialize(group:)
     @group = group
