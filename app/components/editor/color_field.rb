@@ -13,7 +13,7 @@ class Components::Editor::ColorField < Components::Base
   end
 
   def view_template
-    div(class: "grid gap-1", data: { controller: "editor--color", editor__color_primary_value: @primary, action: "turbo:submit-end@document->editor--color#settle" }) do
+    div(class: "grid gap-1", data: { controller: "editor--color", editor__color_primary_value: @primary, action: "turbo:submit-end@document->editor--color#settle turbo:before-cache@document->editor--color#leave" }) do
       div(class: "flex items-center gap-3") do
         render Chadcn::Label.new(html_for: "brand-color") { "Pick a color" }
         input(type: "color", id: "brand-color", class: CLASSES, data: { editor__color_target: "input", action: "change->editor--color#pick", testid: "brand-color" })

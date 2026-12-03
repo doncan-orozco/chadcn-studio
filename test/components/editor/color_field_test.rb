@@ -19,7 +19,11 @@ class Components::Editor::ColorFieldTest < ActiveSupport::TestCase
   end
 
   test "a submission that ends is reported to the color controller, so a lost derivation can be sent again" do
-    assert @page.has_css?("[data-controller='editor--color'][data-action='turbo:submit-end@document->editor--color#settle']")
+    assert @page.has_css?("[data-controller='editor--color'][data-action~='turbo:submit-end@document->editor--color#settle']")
+  end
+
+  test "the color controller is told when the page is about to be replaced, so leaving sends nothing" do
+    assert @page.has_css?("[data-controller='editor--color'][data-action~='turbo:before-cache@document->editor--color#leave']")
   end
 
   test "typing is wired to the color controller and Enter does not submit Save" do

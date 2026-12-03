@@ -109,6 +109,7 @@ class BrandHexTest < ApplicationSystemTestCase
     leave_and_come_back
 
     assert_field "Hex", with: "#0f766e"
+    assert_equal 1, derivation_requests.size, "taking the focused field away with the page sends nothing"
     assert_no_selector :testid, "brand-hex", text: "#0f766e"
 
     find_field("Hex").send_keys(:enter)
