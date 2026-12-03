@@ -40,8 +40,14 @@ class BrandHexTest < ApplicationSystemTestCase
 
     assert_no_selector :testid, "brand-hex-error"
     assert_no_selector :testid, "unsaved"
+    assert_field "Hex", with: "#0f76"
     assert_equal before, find(:testid, "brand-hex").text
     assert_empty derivation_requests
+
+    find_field("Hex").send_keys("6", "e")
+
+    assert_selector :testid, "brand-hex", text: "#0f766e"
+    assert_equal 1, derivation_requests.size
   end
 
   test "Enter or leaving the field after the color applied does not derive it again" do
@@ -51,7 +57,26 @@ class BrandHexTest < ApplicationSystemTestCase
     find_field("Hex").send_keys(:enter, :tab)
 
     assert_field "Hex", with: "#0f766e"
-    assert_equal 1, derivation_requests.size
+
+    type_hex "#123456" # a request Enter or Tab had sent would be logged before this one's swatch shows
+
+    assert_selector :testid, "brand-hex", text: "#123456"
+    assert_equal 2, derivation_requests.size
+  end
+
+  test "coming back to the editor, the picker and the Hex field still hold the color applied" do
+    type_hex "#0f766e"
+
+    assert_selector :testid, "brand-hex", text: "#0f766e"
+    execute_script("window.sameDocument = true; Turbo.visit(arguments[0])", root_path)
+
+    assert_no_field "Hex"
+
+    page.go_back
+
+    assert_field "Hex", with: "#0f766e"
+    assert_field "Pick a color", with: "#0f766e"
+    assert evaluate_script("window.sameDocument"), "a Turbo restoration, not a full load"
   end
 
   test "the error of a refused value goes away as soon as it is edited" do
@@ -119,7 +144,7 @@ class BrandHexTest < ApplicationSystemTestCase
     field.send_keys(*text.chars)
   end
 
-  def preview_primary = evaluate_script("document.querySelector('[data-testid=preview-root]').style.getPropertyValue('--primary')").strip
+  def preview_primary = evaluate_script("arguments[0].style.getPropertyValue('--primary')", find(:testid, "preview-root")).strip
 
   def derivation_requests
     page.driver.browser.network.traffic.select { |exchange| exchange.request&.url&.include?("/derivations") }

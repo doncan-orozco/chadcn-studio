@@ -19,12 +19,6 @@ export default class extends Controller {
   static targets = ["input", "hex", "error"]
   static values = { primary: String }
 
-  // The field's default is the last applied color: what the server rendered, then what was announced. Text typed before the
-  // controller connected still applies.
-  connect() {
-    this.appliedHex = this.hexTarget.defaultValue
-  }
-
   primaryValueChanged() {
     const hex = formatHex(this.primaryValue)
     if (hex) this.inputTarget.value = hex
@@ -62,11 +56,13 @@ export default class extends Controller {
     this.#announce(hex)
   }
 
+  // The color applied last lives in the DOM: the Hex field's default and the primary value. A Turbo-restored or
+  // reconnected controller reads both back, so the picker, the field and the preview agree (stimulus R3, R8).
   #announce(hex) {
-    if (hex === this.appliedHex) return
+    if (hex === this.hexTarget.defaultValue) return
 
-    this.appliedHex = hex
-    this.hexTarget.defaultValue = hex // a Turbo-restored field reconnects remembering it
+    this.hexTarget.defaultValue = hex
+    this.primaryValue = hex // the picker follows it now and after a restore (primaryValueChanged -> formatHex)
     this.dispatch("picked", { detail: { primary: hex } })
   }
 
