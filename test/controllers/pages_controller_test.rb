@@ -14,7 +14,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     [ root_path, themes_path, new_theme_path ].each do |path|
       get path
 
-      assert_select "header nav[aria-label=Main] a[href=?]", themes_path, { text: "Themes" }, path
+      assert_select "header nav[aria-label=Main] a[href=?]", themes_path, { text: "All themes" }, path
     end
   end
 
