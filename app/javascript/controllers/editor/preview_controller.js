@@ -8,10 +8,12 @@ import { Controller } from "@hotwired/stimulus"
 // everything else (foregrounds, ring, charts...) arrives from the server as a whole palette after the slider is released.
 // Wrapper of the editor: the preview root is a target, the toolbar form posts the inputs to /derivations.
 const DECIMALS = 3
+// How long the status keeps saying what the last save kept before it reads only "Saved".
+const SAVED_DETAIL_MS = 10000
 const formatNumber = (value) => Number(Number(value).toFixed(DECIMALS)).toString()
 
 export default class extends Controller {
-  static targets = ["root", "palette", "primaryField", "radiusField", "lightness", "chroma", "hue", "radius", "form", "derive", "refresh", "unsaved", "saved", "save", "export"]
+  static targets = ["root", "palette", "primaryField", "radiusField", "lightness", "chroma", "hue", "radius", "form", "derive", "refresh", "unsaved", "saved", "savedDetail", "save", "export"]
   static values = { mode: { type: String, default: "light" } }
 
   connect() {
@@ -19,6 +21,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    clearTimeout(this.savedDetailTimer)
     cancelAnimationFrame(this.animationFrame)
     this.animationFrame = null
     this.pendingChannel = null
@@ -40,6 +43,16 @@ export default class extends Controller {
   // the primary. The publication stream replaces the Export host, so a fresh trigger asks where the editor stands.
   exportTargetConnected(element) {
     if (this.hasUnsavedTarget && !this.unsavedTarget.hidden) element.dataset.dirty = ""
+  }
+
+  // What the last save kept, rendered after "Saved": it leaves after a while. A Turbo snapshot that still holds it starts the wait again.
+  savedDetailTargetConnected(element) {
+    clearTimeout(this.savedDetailTimer)
+    this.savedDetailTimer = setTimeout(() => element.remove(), SAVED_DETAIL_MS)
+  }
+
+  savedDetailTargetDisconnected() {
+    clearTimeout(this.savedDetailTimer)
   }
 
   modeValueChanged() {
