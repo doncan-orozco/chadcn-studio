@@ -9,6 +9,24 @@ class EditorRadiusTest < ApplicationSystemTestCase
     assert_selector :testid, "group-radius-panel"
   end
 
+  # A person tunes a value by looking at the preview, so the open panel takes the sidebar column and nothing else.
+  [ [ 1400, 1400 ], [ 1280, 800 ] ].each do |width, height|
+    test "the open panel leaves the preview and the header actions uncovered at #{width}x#{height}" do
+      page.current_window.resize_to(width, height)
+
+      panel = box_of("[data-testid=group-radius-panel]")
+      column = box_of("[data-testid=groups]")
+
+      assert_operator panel["right"], :<=, column["right"]
+      assert_operator panel["bottom"], :<=, height
+      %w[preview-root preview-mode publish-toggle export delete-theme save].each do |name|
+        selector = name == "delete-theme" ? "[aria-label='Delete #{themes(:zinc).name}']" : "[data-testid=#{name}]"
+
+        assert_not overlap?(panel, box_of(selector)), "the panel covers #{name}"
+      end
+    end
+  end
+
   test "the label shows the live value and the number box follows the slider" do
     assert_equal "0.625rem", find(:testid, "radius-value").text
     find(:testid, "radius").find("[role=slider]").click
@@ -129,5 +147,15 @@ class EditorRadiusTest < ApplicationSystemTestCase
     click_on "Save theme"
 
     assert_text "Renamed Zinc to Renamed"
+  end
+
+  private
+
+  def box_of(selector)
+    evaluate_script("(() => { const r = document.querySelector(#{selector.to_json}).getBoundingClientRect(); return { top: r.top, right: r.right, bottom: r.bottom, left: r.left } })()")
+  end
+
+  def overlap?(one, other)
+    one["left"] < other["right"] && other["left"] < one["right"] && one["top"] < other["bottom"] && other["top"] < one["bottom"]
   end
 end
