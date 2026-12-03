@@ -2,8 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 import { formatHex } from "culori"
 
 // The brand color as a hex, nothing else (theme-science R6): the picker and the Hex field show the current primary and
-// announce a chosen or typed color as "#rrggbb"; the server converts it to oklch and derives the palette.
+// announce a chosen or typed color as "#rrggbb"; the server converts it to oklch and derives the palette. Six typed digits
+// apply at once, three (also the start of six) on Enter or blur; the color applied last is not announced again.
 const HEX = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i
+const SIX_DIGITS = /^#?[0-9a-f]{6}$/i
 
 const normalize = (text) => {
   const digits = HEX.exec(text.trim())?.[1]
@@ -11,9 +13,17 @@ const normalize = (text) => {
   return `#${(digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits).toLowerCase()}`
 }
 
+const completeHex = (text) => (SIX_DIGITS.test(text.trim()) ? normalize(text) : null)
+
 export default class extends Controller {
   static targets = ["input", "hex", "error"]
   static values = { primary: String }
+
+  // The field's default is the last applied color: what the server rendered, then what was announced. Text typed before the
+  // controller connected still applies.
+  connect() {
+    this.appliedHex = this.hexTarget.defaultValue
+  }
 
   primaryValueChanged() {
     const hex = formatHex(this.primaryValue)
@@ -26,6 +36,17 @@ export default class extends Controller {
     this.hexTarget.value = this.inputTarget.value
     this.#invalid(false)
     this.#announce(this.inputTarget.value)
+  }
+
+  // Every keystroke: a partial value waits without an error, and the text under the caret is never rewritten.
+  draftHex() {
+    this.#invalid(false)
+
+    const hex = completeHex(this.hexTarget.value)
+    if (!hex) return
+
+    this.inputTarget.value = hex
+    this.#announce(hex)
   }
 
   // A cleared field is not an error, it changes nothing.
@@ -42,6 +63,10 @@ export default class extends Controller {
   }
 
   #announce(hex) {
+    if (hex === this.appliedHex) return
+
+    this.appliedHex = hex
+    this.hexTarget.defaultValue = hex // a Turbo-restored field reconnects remembering it
     this.dispatch("picked", { detail: { primary: hex } })
   }
 

@@ -30,7 +30,7 @@ class Components::Editor::ColorField < Components::Base
   def hex_field
     render Chadcn::Input.new(
       id: HEX_ID, default_value: @hex, autocomplete: "off", spellcheck: "false", maxlength: 9, aria: { describedby: ERROR_ID }, class: "h-9 w-28 font-mono text-sm",
-      data: { editor__color_target: "hex", action: "change->editor--color#typeHex keydown.enter->editor--color#typeHex:prevent", testid: "brand-hex-field" }
+      data: { editor__color_target: "hex", action: "input->editor--color#draftHex change->editor--color#typeHex keydown.enter->editor--color#typeHex:prevent", testid: "brand-hex-field" }
     )
   end
 end
