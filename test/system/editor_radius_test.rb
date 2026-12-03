@@ -10,20 +10,42 @@ class EditorRadiusTest < ApplicationSystemTestCase
   end
 
   # A person tunes a value by looking at the preview, so the open panel takes the sidebar column and nothing else.
-  [ [ 1400, 1400 ], [ 1280, 800 ] ].each do |width, height|
+  [ [ 1400, 1400 ], [ 1280, 800 ], [ 800, 800 ] ].each do |width, height|
     test "the open panel leaves the preview and the header actions uncovered at #{width}x#{height}" do
       page.current_window.resize_to(width, height)
 
-      panel = box_of("[data-testid=group-radius-panel]")
-      column = box_of("[data-testid=groups]")
+      panel = box_of(find(:testid, "group-radius-panel"))
+      column = box_of(find(:testid, "groups"))
 
+      assert_operator panel["width"], :>, 0
+      assert_operator panel["height"], :>, 0
+      assert_operator panel["left"], :>=, column["left"]
       assert_operator panel["right"], :<=, column["right"]
       assert_operator panel["bottom"], :<=, height
-      %w[preview-root preview-mode publish-toggle export delete-theme save].each do |name|
-        selector = name == "delete-theme" ? "[aria-label='Delete #{themes(:zinc).name}']" : "[data-testid=#{name}]"
+      header_actions.each { |name, element| assert_not overlap?(panel, box_of(element)), "the panel covers #{name}" }
+    end
+  end
 
-        assert_not overlap?(panel, box_of(selector)), "the panel covers #{name}"
-      end
+  [ [ 1280, 800 ], [ 800, 800 ] ].each do |width, height|
+    test "the open Advanced panel leaves a rejected derivation's errors in sight at #{width}x#{height}" do
+      page.current_window.resize_to(width, height)
+      visit edit_theme_path(themes(:zinc))
+      find(:testid, "group-advanced").click
+      fill_in "override-light-foreground", with: "oklch(1 0 0)"
+      find_field("override-light-foreground").send_keys(:enter)
+
+      assert_selector :testid, "editor-errors", text: "--foreground on --background"
+      # Filling the field scrolled the page; the errors are read from the top of it.
+      execute_script("window.scrollTo(0, 0)")
+      panel = box_of(find(:testid, "group-advanced-panel"))
+      errors = box_of(find(:testid, "editor-errors"))
+
+      assert_operator errors["height"], :>, 0
+      assert_operator errors["top"], :>=, 0
+      assert_not overlap?(panel, errors), "the panel covers the errors"
+      assert_operator panel["top"], :>=, errors["bottom"]
+      assert_operator panel["height"], :>, 0
+      assert_operator panel["bottom"], :<=, height
     end
   end
 
@@ -151,8 +173,22 @@ class EditorRadiusTest < ApplicationSystemTestCase
 
   private
 
-  def box_of(selector)
-    evaluate_script("(() => { const r = document.querySelector(#{selector.to_json}).getBoundingClientRect(); return { top: r.top, right: r.right, bottom: r.bottom, left: r.left } })()")
+  def header_actions
+    {
+      "preview" => find(:testid, "preview-root"), "preview mode" => find(:testid, "preview-mode"), "Publish" => find(:testid, "publish-toggle"),
+      "Export" => find(:testid, "export"), "Delete" => find(:element, "button", "aria-label": "Delete #{themes(:zinc).name}"), "Save" => find_button("Save theme")
+    }
+  end
+
+  # Measured once the element's own animations (a panel zooms in) have ended.
+  def box_of(element)
+    evaluate_async_script(<<~JS, element)
+      const [element, done] = arguments
+      Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(() => {
+        const { top, right, bottom, left, width, height } = element.getBoundingClientRect()
+        done({ top, right, bottom, left, width, height })
+      })
+    JS
   end
 
   def overlap?(one, other)

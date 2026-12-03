@@ -67,11 +67,11 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     assert_match(/<a [^>]*aria-label="See all values for Backgrounds, cards and text"[^>]*>See all values<\/a>/, html)
   end
 
-  test "from md up the panel sits over the sidebar column, below the toolbar, and fits the viewport" do
+  test "from md up the panel takes the sidebar column's width and left edge, with no top offset and a capped height" do
     panel = Nokogiri::HTML5.fragment(render_dialog).at_css("template").inner_html
     classes = Nokogiri::HTML5.fragment(panel).at_css("[data-testid=group-dark-panel]")["class"].split
 
-    %w[md:left-0 md:right-auto md:top-36 md:w-72 md:max-w-72 md:max-h-[calc(100svh-9.5rem)]].each { |token| assert_includes classes, token }
+    %w[md:left-0 md:right-auto md:top-auto md:w-72 md:max-w-72 md:max-h-[calc(100svh-18rem)]].each { |token| assert_includes classes, token }
   end
 
   test "the popover's content may shrink its children, so nothing runs past its box" do
