@@ -11,6 +11,10 @@ class Themes::Presenter::GroupTest < ActiveSupport::TestCase
     assert_equal Themes::Presenter::Group::KEYS, Themes::Presenter::Group.all(@theme).map(&:key)
   end
 
+  test "the sidebar group of the brand variables keeps the name Brand color" do
+    assert_equal "Brand color", Themes::Presenter::Group.new(@theme, key: "brand").label
+  end
+
   test "an unknown group is refused" do
     assert_raises(ArgumentError) { Themes::Presenter::Group.new(@theme, key: "nope") }
   end
