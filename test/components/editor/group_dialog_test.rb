@@ -67,6 +67,12 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     assert_match(/<a [^>]*aria-label="See all values for Backgrounds, cards and text"[^>]*>See all values<\/a>/, html)
   end
 
+  test "the panel is force-mounted in the portal's template, so a closed group keeps its fields" do
+    template = Nokogiri::HTML5.fragment(render_dialog).at_css("template")
+
+    assert Nokogiri::HTML5.fragment(template.inner_html).at_css("[data-testid=group-dark-panel]")
+  end
+
   test "the popover's content may shrink its children, so nothing runs past its box" do
     assert_includes render_dialog, "[&>*]:min-w-0"
   end

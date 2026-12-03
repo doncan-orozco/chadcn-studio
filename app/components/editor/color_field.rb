@@ -13,7 +13,7 @@ class Components::Editor::ColorField < Components::Base
   end
 
   def view_template
-    div(class: "grid gap-1", data: { controller: "editor--color", editor__color_primary_value: @primary }) do
+    div(class: "grid gap-1", data: { controller: "editor--color", editor__color_primary_value: @primary, action: "turbo:submit-end@document->editor--color#settle" }) do
       div(class: "flex items-center gap-3") do
         render Chadcn::Label.new(html_for: "brand-color") { "Pick a color" }
         input(type: "color", id: "brand-color", class: CLASSES, data: { editor__color_target: "input", action: "change->editor--color#pick", testid: "brand-color" })
@@ -30,7 +30,7 @@ class Components::Editor::ColorField < Components::Base
   def hex_field
     render Chadcn::Input.new(
       id: HEX_ID, default_value: @hex, autocomplete: "off", spellcheck: "false", maxlength: 9, aria: { describedby: ERROR_ID }, class: "h-9 w-28 font-mono text-sm",
-      data: { editor__color_target: "hex", action: "change->editor--color#typeHex keydown.enter->editor--color#typeHex:prevent", testid: "brand-hex-field" }
+      data: { editor__color_target: "hex", action: "input->editor--color#draftHex change->editor--color#typeHex keydown.enter->editor--color#typeHex:prevent", testid: "brand-hex-field" }
     )
   end
 end

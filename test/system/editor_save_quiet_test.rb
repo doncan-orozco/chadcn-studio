@@ -63,7 +63,44 @@ class EditorSaveQuietTest < ApplicationSystemTestCase
     assert_selector(:button, "Save theme", disabled: :all) { |save| save[:"data-quiet"].nil? }
   end
 
+  test "after a save the status says what was kept, then returns to Saved" do
+    # The detail stays for seconds; the test holds its timer and fires it, so nothing sleeps.
+    execute_script(<<~JS)
+      const wait = window.setTimeout.bind(window)
+      window.setTimeout = (callback, delay, ...rest) => delay >= 5000 ? wait(() => { window.forgetSaved = callback }, 0) : wait(callback, delay, ...rest)
+    JS
+    find(:testid, "group-surfaces").click
+    find(:testid, "neutral-tint").find("[role=slider]").execute_script("this.focus()")
+    page.driver.browser.keyboard.type(:End)
+
+    assert_selector :testid, "unsaved"
+    click_on "Save theme"
+
+    assert_selector :testid, "saved", exact_text: "Saved: backgrounds and cards tinted 100%"
+
+    assert_forget_pending
+    execute_script("window.forgetSaved()")
+
+    assert_selector :testid, "saved", exact_text: "Saved"
+  end
+
+  test "an edit after a save replaces what was kept with Unsaved changes" do
+    fill_in "Name", with: "Renamed"
+    click_on "Save theme"
+
+    assert_selector :testid, "saved", exact_text: "Saved: renamed from Zinc"
+
+    fill_in "Name", with: "Renamed again"
+
+    assert_selector :testid, "unsaved", text: "Unsaved changes"
+    assert_no_selector :testid, "saved"
+  end
+
   private
+
+  def assert_forget_pending
+    page.document.synchronize { evaluate_script("typeof window.forgetSaved") == "function" or raise Capybara::ElementNotFound, "no pending timer" }
+  end
 
   def save_background = background("Save theme")
 

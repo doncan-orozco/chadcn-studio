@@ -2,8 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 import { formatHex } from "culori"
 
 // The brand color as a hex, nothing else (theme-science R6): the picker and the Hex field show the current primary and
-// announce a chosen or typed color as "#rrggbb"; the server converts it to oklch and derives the palette.
+// announce a chosen or typed color as "#rrggbb"; the server converts it to oklch and derives the palette. Six typed digits
+// apply at once, three (also the start of six) on Enter or blur; the color sent last is not sent again by the same controller.
 const HEX = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i
+const SIX_DIGITS = /^#?[0-9a-f]{6}$/i
 
 const normalize = (text) => {
   const digits = HEX.exec(text.trim())?.[1]
@@ -11,9 +13,17 @@ const normalize = (text) => {
   return `#${(digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits).toLowerCase()}`
 }
 
+const completeHex = (text) => (SIX_DIGITS.test(text.trim()) ? normalize(text) : null)
+
 export default class extends Controller {
   static targets = ["input", "hex", "error"]
-  static values = { primary: String }
+  static values = { primary: String, sent: Boolean }
+
+  // A server render shows a color the server already has, so Enter on it changes nothing. Markup a color was sent from
+  // (`sent`, kept by a Turbo snapshot) does not prove its derivation arrived, so that controller starts empty.
+  connect() {
+    this.announced = this.sentValue ? null : this.hexTarget.defaultValue
+  }
 
   primaryValueChanged() {
     const hex = formatHex(this.primaryValue)
@@ -26,6 +36,17 @@ export default class extends Controller {
     this.hexTarget.value = this.inputTarget.value
     this.#invalid(false)
     this.#announce(this.inputTarget.value)
+  }
+
+  // Every keystroke: a partial value waits without an error, and the text under the caret is never rewritten.
+  draftHex() {
+    this.#invalid(false)
+
+    const hex = completeHex(this.hexTarget.value)
+    if (!hex) return
+
+    this.inputTarget.value = hex
+    this.#announce(hex)
   }
 
   // A cleared field is not an error, it changes nothing.
@@ -41,7 +62,21 @@ export default class extends Controller {
     this.#announce(hex)
   }
 
+  // `turbo:submit-end` of any form: a derivation that did not land (422, a transport error, a pick dropped by a failed Save)
+  // leaves its color free to be applied again.
+  settle({ detail: { success } }) {
+    if (!success) this.announced = null
+  }
+
+  // The color applied last is shown from the DOM (the Hex field's default, the primary value), so a Turbo-restored
+  // controller reads it back (stimulus R8). What was already sent is this instance's memory only: a restored controller
+  // starts empty (see connect), so Enter or blur can apply the shown color again if its derivation never arrived (stimulus R3).
   #announce(hex) {
+    if (hex === this.announced) return
+    this.announced = hex
+    this.sentValue = true
+    this.hexTarget.defaultValue = hex
+    this.primaryValue = hex // the picker follows it now and after a restore (primaryValueChanged -> formatHex)
     this.dispatch("picked", { detail: { primary: hex } })
   }
 

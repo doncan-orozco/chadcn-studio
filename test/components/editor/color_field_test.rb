@@ -14,6 +14,14 @@ class Components::Editor::ColorFieldTest < ActiveSupport::TestCase
     assert @page.has_css?("#brand-hex-error[role=alert][hidden]", visible: :all, text: "Use a hex color such as #0f766e.")
   end
 
+  test "a complete hex is read while it is typed" do
+    assert_includes @page.find_field("Hex")["data-action"], "input->editor--color#draftHex"
+  end
+
+  test "a submission that ends is reported to the color controller, so a lost derivation can be sent again" do
+    assert @page.has_css?("[data-controller='editor--color'][data-action='turbo:submit-end@document->editor--color#settle']")
+  end
+
   test "typing is wired to the color controller and Enter does not submit Save" do
     action = @page.find_field("Hex")["data-action"]
 

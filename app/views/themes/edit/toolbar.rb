@@ -54,11 +54,20 @@ class Views::Themes::Edit::Toolbar < Views::Base
 
   # One status region (announced) that always says where the editor stands: "Saved" while it matches the stored theme, and
   # "Unsaved changes" once the preview controller sees an edit, or at once when a rejected Save re-renders the form with them.
+  # Right after a save, "Saved" is followed by what was kept until the preview controller removes that detail. The region takes
+  # the row's free width and wraps its own text, so a long detail does not push the toolbar's buttons around.
   def save_status
-    span(role: "status", class: "self-center text-sm text-foreground/70") do
-      span(hidden: @presenter.failed?, data: { editor__preview_target: "saved", testid: "saved" }) { "Saved" }
+    span(role: "status", class: "min-w-40 flex-1 self-center text-sm text-foreground/70") do
+      span(hidden: @presenter.failed?, data: { editor__preview_target: "saved", testid: "saved" }) { saved_text }
       span(hidden: !@presenter.failed?, data: { editor__preview_target: "unsaved", testid: "unsaved" }) { "Unsaved changes" }
     end
+  end
+
+  def saved_text
+    plain "Saved"
+    return unless @presenter.saved_summary
+
+    span(data: { editor__preview_target: "savedDetail", testid: "saved-detail" }) { ": #{@presenter.saved_summary}" }
   end
 
   def name_field
