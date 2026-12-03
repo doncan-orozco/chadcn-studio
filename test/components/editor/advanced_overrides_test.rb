@@ -44,12 +44,12 @@ class Components::Editor::AdvancedOverridesTest < ActiveSupport::TestCase
     assert page.has_css?("[role=tabpanel][data-state=inactive] input#override-dark-border", visible: :all)
   end
 
-  test "fields sit under the names of the sidebar groups, the most used first" do
+  test "fields sit under the names of the sidebar groups, the most used first, the brand one titled by its text field" do
     page = Capybara.string(Components::Editor::AdvancedOverrides.new(group: @group).call)
     headings = page.all("[role=tabpanel][data-state=active] h3").map(&:text)
 
     assert_equal "Most used", headings.first
-    assert_equal Themes::Presenter::Group::DEFINITIONS.except("advanced").values.map { |definition| definition[:label] }, headings.drop(1)
+    assert_equal [ "Text on brand color" ] + Themes::Presenter::Group::DEFINITIONS.except("brand", "advanced").values.map { |definition| definition[:label] }, headings.drop(1)
   end
 
   test "the one instruction line says Close keeps the overrides and Save stores them" do

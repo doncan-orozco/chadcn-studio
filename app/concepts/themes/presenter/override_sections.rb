@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
-# The Advanced fields of one mode under the names of the sidebar groups: the three a person pins most first ("Most used"), then
-# Brand color, Backgrounds... in the sidebar's order. Wraps the advanced group; a variable no section names is not shown.
+# The Advanced fields of one mode in sections: the three a person pins most first ("Most used"), then the sidebar groups in the
+# sidebar's order under the sidebar's names. The brand group is the exception: its primary and ring are in "Most used", so its
+# section is titled after the one field left. Wraps the advanced group; a variable no section names is not shown.
 class Themes::Presenter::OverrideSections < Core::Presenter::Base
   MOST_USED = "most-used"
   GROUPS = Themes::Presenter::Group::DEFINITIONS.except("advanced").freeze
-  LABELS = { MOST_USED => "Most used" }.merge(GROUPS.transform_values { |definition| definition[:label] }).freeze
+  LABELS = { MOST_USED => "Most used" }.merge(GROUPS.transform_values { |definition| definition[:label] }, "brand" => Themes::Presenter::Variable.label("primary-foreground")).freeze
   SECTION_BY_VARIABLE = GROUPS.each_with_object({}) { |(key, definition), index| definition[:variables].each { |variable| index[variable] = key } }
                               .merge(Themes::Presenter::Group::PINNED_FIRST.index_with(MOST_USED)).freeze
 
