@@ -23,7 +23,7 @@ class Themes::Presenter::SavedNoticeTest < ActiveSupport::TestCase
     before = { "overrides" => { "light" => { "ring" => "#111111" } } }
     after = { "radius" => "1rem", "tint" => 0.7, "overrides" => { "light" => { "border" => "#9ca3af" } } }
 
-    assert_equal "Zinc saved: backgrounds and cards tinted, corner radius changed, borders pinned (light mode), 1 more", notice(before: before, after: after)
+    assert_equal "Zinc saved: backgrounds and cards tinted 40%, corner radius changed, borders pinned (light mode), 1 more", notice(before: before, after: after)
   end
 
   test "a variable pinned in both modes names no mode" do
@@ -51,10 +51,26 @@ class Themes::Presenter::SavedNoticeTest < ActiveSupport::TestCase
     assert_equal "Zinc saved: corner radius changed", notice(before: { "tint" => "0.4" }, after: { "tint" => 0.4, "radius" => "1rem" })
   end
 
+  test "a tint change names how far the slider went" do
+    @theme.inputs = @theme.inputs.to_h.merge("tint" => 0.7)
+
+    assert_equal "Zinc saved: backgrounds and cards tinted 70%", notice(after: { "tint" => 0.7 })
+    assert_equal "backgrounds and cards tinted 70%", summary(after: { "tint" => 0.7 })
+  end
+
+  test "the summary is what changed without the theme's name" do
+    assert_nil summary
+    assert_equal "renamed from Zinc", summary(after_name: "Ocean")
+    assert_equal "corner radius changed", summary(after: { "radius" => "1rem" })
+  end
+
   private
 
-  def notice(before: {}, after: {}, after_name: "Zinc")
+  def notice(**) = presenter(**).to_s
+  def summary(**) = presenter(**).summary
+
+  def presenter(before: {}, after: {}, after_name: "Zinc")
     changes = Themes::Service::Changes.between(before: { name: "Zinc", inputs: before }, after: { name: after_name, inputs: after })
-    Themes::Presenter::SavedNotice.new(@theme, changes: changes).to_s
+    Themes::Presenter::SavedNotice.new(@theme, changes: changes)
   end
 end
