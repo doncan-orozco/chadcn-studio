@@ -34,10 +34,10 @@ class ThemesController < ApplicationController
 
     if result.success?
       payload = result.value!
-      saved = Themes::Presenter::SavedNotice.new(payload[:model], changes: payload[:changes])
+      saved_notice = Themes::Presenter::SavedNotice.new(payload[:model], changes: payload[:changes])
       # `saved` is not a toasted key: the editor's status region reads it on the landing, beside the toast.
-      flash[:saved] = saved.summary
-      redirect_to edit_theme_path(payload[:model]), notice: saved.to_s
+      flash[:saved] = saved_notice.summary
+      redirect_to edit_theme_path(payload[:model]), notice: saved_notice.to_s
     else
       render Views::Themes::Edit.new(Themes::Presenter::Editor.new(result.failure[:model])), status: :unprocessable_entity
     end

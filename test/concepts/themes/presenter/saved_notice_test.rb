@@ -22,8 +22,9 @@ class Themes::Presenter::SavedNoticeTest < ActiveSupport::TestCase
   test "inputs are named by the control that moves them, a pin names its mode, an unpin its variable" do
     before = { "overrides" => { "light" => { "ring" => "#111111" } } }
     after = { "radius" => "1rem", "tint" => 0.7, "overrides" => { "light" => { "border" => "#9ca3af" } } }
+    @theme.inputs = after
 
-    assert_equal "Zinc saved: backgrounds and cards tinted 40%, corner radius changed, borders pinned (light mode), 1 more", notice(before: before, after: after)
+    assert_equal "Zinc saved: backgrounds and cards tinted 70%, corner radius changed, borders pinned (light mode), 1 more", notice(before: before, after: after)
   end
 
   test "a variable pinned in both modes names no mode" do
