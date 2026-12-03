@@ -26,7 +26,7 @@ class ThemesController < ApplicationController
 
   def edit
     acknowledge_landing(theme)
-    render Views::Themes::Edit.new(Themes::Presenter::Editor.new(theme))
+    render Views::Themes::Edit.new(Themes::Presenter::Editor.new(theme, saved_summary: flash[:saved]))
   end
 
   def update
@@ -34,7 +34,10 @@ class ThemesController < ApplicationController
 
     if result.success?
       payload = result.value!
-      redirect_to edit_theme_path(payload[:model]), notice: Themes::Presenter::SavedNotice.new(payload[:model], changes: payload[:changes]).to_s
+      saved_notice = Themes::Presenter::SavedNotice.new(payload[:model], changes: payload[:changes])
+      # `saved` is not a toasted key: the editor's status region reads it on the landing, beside the toast.
+      flash[:saved] = saved_notice.summary
+      redirect_to edit_theme_path(payload[:model]), notice: saved_notice.to_s
     else
       render Views::Themes::Edit.new(Themes::Presenter::Editor.new(result.failure[:model])), status: :unprocessable_entity
     end

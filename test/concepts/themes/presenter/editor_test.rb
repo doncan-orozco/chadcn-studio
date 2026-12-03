@@ -8,6 +8,11 @@ class Themes::Presenter::EditorTest < ActiveSupport::TestCase
     assert_equal "Charts", @editor.group("charts").label
   end
 
+  test "carries what the last save changed, nothing by default" do
+    assert_nil @editor.saved_summary
+    assert_equal "corner radius changed", Themes::Presenter::Editor.new(themes(:zinc), saved_summary: "corner radius changed").saved_summary
+  end
+
   test "offers the six preview pages, each a renderable view" do
     assert_equal Views::Previews::PAGES.keys, @editor.pages.map(&:key)
     assert_equal "dashboard", @editor.first_page

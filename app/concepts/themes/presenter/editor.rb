@@ -12,10 +12,14 @@ class Themes::Presenter::Editor < Core::Presenter::Base
     new(Theme.new(light: payload[:palette].root, dark: payload[:palette].dark, inputs: payload[:inputs].deep_stringify_keys))
   end
 
+  # What the save that led here kept, in words; nil on any other visit.
+  attr_reader :saved_summary
+
   # `failures` are the errors of a rejected derivation: a hash of field => messages or a list of messages.
-  def initialize(theme, failures: nil)
+  def initialize(theme, failures: nil, saved_summary: nil)
     super(theme)
     @failures = failures
+    @saved_summary = saved_summary
   end
 
   def groups = @groups ||= Themes::Presenter::Group.all(__getobj__)
