@@ -16,9 +16,58 @@ class BrandHexTest < ApplicationSystemTestCase
     assert_match(/\Aoklch\(0\.511 /, evaluate_script("document.querySelector('[data-testid=preview-root]').style.getPropertyValue('--primary')").strip) # the derived teal
   end
 
-  test "the hex typed survives Save and is shown back" do
-    fill_in "Hex", with: "#0f766e"
+  test "a complete hex applies as it is typed, with no Enter, and is derived once" do
+    type_hex "#0f766e"
+
+    assert_selector :testid, "brand-hex", text: "#0f766e"
+    assert_selector :testid, "unsaved"
+    assert_selector "#summary-brand", text: "Teal"
+    assert_match(/\Aoklch\(0\.511 /, preview_primary)
+    assert_equal "brand-hex", evaluate_script("document.activeElement.id")
+    assert_equal 1, derivation_requests.size, "the three digits typed on the way are not a color yet"
+  end
+
+  test "six digits without # apply without rewriting the field under the caret" do
+    type_hex "0f766e"
+
+    assert_selector :testid, "brand-hex", text: "#0f766e"
+    assert_field "Hex", with: "0f766e"
+  end
+
+  test "a partial hex waits: no error, no request, nothing unsaved" do
+    before = find(:testid, "brand-hex").text
+    type_hex "#0f76"
+
+    assert_no_selector :testid, "brand-hex-error"
+    assert_no_selector :testid, "unsaved"
+    assert_equal before, find(:testid, "brand-hex").text
+    assert_empty derivation_requests
+  end
+
+  test "Enter or leaving the field after the color applied does not derive it again" do
+    type_hex "0f766e"
+
+    assert_selector :testid, "brand-hex", text: "#0f766e"
+    find_field("Hex").send_keys(:enter, :tab)
+
+    assert_field "Hex", with: "#0f766e"
+    assert_equal 1, derivation_requests.size
+  end
+
+  test "the error of a refused value goes away as soon as it is edited" do
+    type_hex "teal"
     find_field("Hex").send_keys(:enter)
+
+    assert_selector :testid, "brand-hex-error"
+
+    find_field("Hex").send_keys(:backspace)
+
+    assert_no_selector :testid, "brand-hex-error"
+    assert_equal "false", find_field("Hex")["aria-invalid"]
+  end
+
+  test "the hex typed survives Save and is shown back" do
+    type_hex "#0f766e"
 
     assert_selector :testid, "brand-hex", text: "#0f766e"
     click_on "Save theme"
@@ -59,5 +108,20 @@ class BrandHexTest < ApplicationSystemTestCase
     assert_selector :testid, "brand-hex-error", text: "Use a hex color"
     assert_equal "true", find_field("Hex")["aria-invalid"]
     assert_equal before, find(:testid, "brand-hex").text
+  end
+
+  private
+
+  # Key by key, as a person types it, over whatever the field held.
+  def type_hex(text)
+    field = find_field("Hex")
+    field.execute_script("this.select()")
+    field.send_keys(*text.chars)
+  end
+
+  def preview_primary = evaluate_script("document.querySelector('[data-testid=preview-root]').style.getPropertyValue('--primary')").strip
+
+  def derivation_requests
+    page.driver.browser.network.traffic.select { |exchange| exchange.request&.url&.include?("/derivations") }
   end
 end
