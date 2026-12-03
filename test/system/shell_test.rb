@@ -66,11 +66,11 @@ class ShellTest < ApplicationSystemTestCase
     end
   end
 
-  test "the header Themes link is at least 24 px tall" do
+  test "the header All themes link is at least 24 px tall" do
     visit root_path
-    height = find("header a", text: "Themes", exact_text: true).evaluate_script("this.getBoundingClientRect().height")
+    height = find("header a", text: "All themes", exact_text: true).evaluate_script("this.getBoundingClientRect().height")
 
-    assert_operator height, :>=, 24, "Themes link is #{height}px tall"
+    assert_operator height, :>=, 24, "All themes link is #{height}px tall"
   end
 
   test "every theme link on home and on the Themes list is at least 24 px tall" do
