@@ -51,7 +51,7 @@ class EditorTest < ApplicationSystemTestCase
     assert_no_selector :testid, "dark-preview-badge", visible: true
     find(:testid, "preview-dark").click
 
-    assert_selector :testid, "dark-preview-badge", text: "Dark preview"
+    assert_selector :testid, "dark-preview-badge", text: "On"
     assert_selector "[data-testid=preview-root].dark"
     assert_equal shell_dark, evaluate_script("document.documentElement.classList.contains('dark')")
     assert_no_selector "[data-testid=shell].dark"
