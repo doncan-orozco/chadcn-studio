@@ -17,8 +17,9 @@ class Components::Editor::GroupDialog < Components::Base
                "focus-visible:outline-none [&::-webkit-details-marker]:hidden"
   TINT_SPEECH = Components::Editor::SliderField::Speech.new(scale: 100, unit: "%", readout: true)
   # From `md` up: `w-72` and `left-0` mirror the Groups sidebar column. `top-auto` leaves the fixed panel at its static position
-  # in `#editor-panels`, so it starts below the toolbar row (wrapped or not) and the error list. The height cap's 18rem reserve for
-  # what sits above holds because `ErrorList` caps its own height from `md` up.
+  # in `#editor-panels`, so it starts below the toolbar and the error list however tall they are. The height cap's 18rem reserve
+  # only covers the header, a toolbar of at most two rows and the list as capped by `ErrorList`: a third toolbar row pushes the
+  # panel's bottom past the viewport.
   PANEL = "data-[state=closed]:hidden max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 " \
           "max-sm:rounded-b-none max-h-[85svh] overflow-y-auto [&>*]:min-w-0 sm:top-24 sm:right-4 sm:left-auto sm:max-w-sm sm:translate-x-0 sm:translate-y-0 " \
           "md:top-auto md:right-auto md:left-0 md:max-h-[calc(100svh-18rem)] md:w-72 md:max-w-72 md:p-4"
