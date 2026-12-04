@@ -28,14 +28,18 @@ class Components::Editor::VariableRowsTest < ActiveSupport::TestCase
   test "renders a swatch only for the mode that has a style" do
     page = render_rows(row(dark_style: nil))
 
-    assert page.has_selector?("[role=img][aria-label='Light --primary']", count: 1)
-    assert page.has_no_selector?("[role=img][aria-label='Dark --primary']")
+    assert page.has_selector?("[role=img][aria-label='Light Brand color']", count: 1)
+    assert page.has_no_selector?("[role=img][aria-label='Dark Brand color']")
   end
 
-  test "names the variable in words with the CSS name beside it" do
-    heading = @page.find("li > div", match: :first)
+  test "names the variable in words and keeps the CSS name as its hover title" do
+    assert_equal "--primary", @page.find("li span", exact_text: "Brand color")[:title]
+    assert_no_match(/--primary/, @page.find("li").text)
+  end
 
-    assert_equal %w[Brand\ color --primary], heading.all("span").map(&:text)
+  test "a swatch is named in words and its hover title keeps the CSS name" do
+    assert_equal "Light --primary", @page.find("[role=img][aria-label='Light Brand color']")[:title]
+    assert_equal "Dark --primary", @page.find("[role=img][aria-label='Dark Brand color']")[:title]
   end
 
   test "a value that is not a color shows as stored" do

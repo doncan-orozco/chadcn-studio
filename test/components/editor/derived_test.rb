@@ -12,6 +12,11 @@ class Components::Editor::DerivedTest < ActiveSupport::TestCase
     assert @page.has_no_css?("turbo-stream[target=advanced-overrides]", visible: :all)
   end
 
+  test "variable rows are streamed only to the groups that list them" do
+    %w[brand surfaces charts sidebar].each { |key| assert @page.has_css?("turbo-stream[target=rows-#{key}]", visible: :all), key }
+    %w[radius advanced].each { |key| assert @page.has_no_css?("turbo-stream[target=rows-#{key}]", visible: :all), key }
+  end
+
   test "the summary of every group is refreshed" do
     Themes::Presenter::Group::KEYS.each { |key| assert @page.has_css?("turbo-stream[target=summary-#{key}]", visible: :all) }
   end

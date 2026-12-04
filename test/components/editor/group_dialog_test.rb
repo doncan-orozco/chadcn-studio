@@ -53,8 +53,20 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
   test "the brand variables summary says what it holds, in readable text" do
     html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "brand"))
 
-    assert_match(%r{<summary class="[^"]*">Brand variables \(light and dark values\)<svg}, html)
-    assert_not_includes html, "All brand variables"
+    assert_match(%r{<summary class="[^"]*">All brand colors \(light and dark\)<svg}, html)
+    assert_not_includes html, "Brand variables"
+  end
+
+  test "Radius shows the slider, the rem box and one readout, without read-only rows" do
+    doc = Nokogiri::HTML5.fragment(render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "radius")))
+    panel = Nokogiri::HTML5.fragment(doc.at_css("template").inner_html)
+
+    assert panel.at_css("[data-testid=radius]")
+    assert panel.at_css("[data-testid=radius-number]")
+    assert_equal 1, panel.css("[data-testid=radius-value]").size
+    assert panel.at_css("[data-testid=all-values-link]")
+    assert_nil panel.at_css("[data-testid=variable-rows]")
+    assert_nil panel.at_css("#rows-radius")
   end
 
   test "the Advanced entry carries the trigger id the links name" do
