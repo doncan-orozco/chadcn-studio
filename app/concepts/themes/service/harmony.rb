@@ -11,9 +11,11 @@ class Themes::Service::Harmony
   DARK_STEPS = { "background" => 0.141, "card" => 0.21, "popover" => 0.21, "sidebar" => 0.21,
                  "secondary" => 0.274, "muted" => 0.274, "accent" => 0.274, "muted-foreground" => 0.705,
                  "foreground" => 0.985, "secondary-foreground" => 0.985, "accent-foreground" => 0.985 }.freeze
-  # Above this tint the page, cards and popovers stop being white and take the hue: the surface chroma and its lightness dip
-  # grow linearly to their maximum at tint 1, where the page meets the sidebar step (0.985) and never drops below it. At or below it, white stays white.
-  SURFACE_TINT_START = 0.5
+  # Above this tint, the default one, the page, cards and popovers stop being white and take the hue: the surface chroma and its
+  # lightness dip grow with the square root of the share of the range above it, to their maximum at tint 1, where the page meets
+  # the sidebar step (0.985) and never drops below it. The root curve makes the first slider step visible (a linear ramp would
+  # start too faint to see). At or below this tint, white stays white.
+  SURFACE_TINT_START = 0.4
   SURFACE_CHROMA_MAX = 0.025
   SURFACE_LIGHTNESS_DIP_MAX = 0.015
   MUTED_FOREGROUND_CHROMA_MIN = { light: 0.016, dark: 0.015 }.freeze
@@ -31,7 +33,7 @@ class Themes::Service::Harmony
   REPAIR_STEP = 0.05
   REPAIR_MAX_STEPS = 10
   PRIMARY_REPAIR_SHIFT = 0.1
-  DEFAULTS = { primary: "oklch(0.21 0.006 285.885)", tint: 0.4, radius: "0.625rem", chart_offsets: CHART_HUE_OFFSETS }.freeze
+  DEFAULTS = { primary: "oklch(0.21 0.006 285.885)", tint: SURFACE_TINT_START, radius: "0.625rem", chart_offsets: CHART_HUE_OFFSETS }.freeze
   MODES = { "light" => :root, "dark" => :dark }.freeze
 
   Derivation = Data.define(:palette, :repairs)
@@ -92,7 +94,7 @@ class Themes::Service::Harmony
   end
 
   def light_surface
-    strength = ((tint - SURFACE_TINT_START) / (1 - SURFACE_TINT_START)).clamp(0, 1)
+    strength = Math.sqrt(((tint - SURFACE_TINT_START) / (1 - SURFACE_TINT_START)).clamp(0, 1))
     return Themes::Oklch.new(1, 0, 0) if strength.zero?
 
     Themes::Oklch.new(1 - SURFACE_LIGHTNESS_DIP_MAX * strength, SURFACE_CHROMA_MAX * strength + 0.0, primary.hue)
