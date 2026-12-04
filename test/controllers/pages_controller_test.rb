@@ -55,7 +55,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   test "home says where a theme row leads: one Edit or rename cue on each row and a line under Your themes" do
     get root_path
 
-    assert_select "main p", text: "Open a theme to edit or rename it. Use Export to download it, add it to your app or share it with a link."
+    line_under_heading = css_select("main h2").find { |heading| heading.text.strip == "Your themes" }.next_element
+
+    assert_equal "p", line_under_heading.name
+    assert_equal "Open a theme to edit or rename it. Use Export to download it, add it to your app or share it with a link.", line_under_heading.text.strip
     Themes::Query::Recent.call.limit(PagesController::HOME_THEMES).each do |theme|
       assert_select "main ul[aria-label='Your themes'] a[href=?] span:not([data-link-name])", edit_theme_path(theme), text: "Edit or rename"
     end

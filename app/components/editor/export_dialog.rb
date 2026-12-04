@@ -52,7 +52,7 @@ class Components::Editor::ExportDialog < Components::Base
   def heading
     render Chadcn::Dialog::Header.new do
       render(Chadcn::Dialog::Title.new { @presenter.dialog_title })
-      render(Chadcn::Dialog::Description.new { "Download theme.css and import it into your app, or publish it to import or share it by link." })
+      render(Chadcn::Dialog::Description.new { "Download theme.css and import it into your app; once published, import it or share it by its link." })
     end
   end
 end

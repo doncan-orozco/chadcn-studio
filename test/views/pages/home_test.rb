@@ -42,9 +42,10 @@ class Views::Pages::HomeTest < ActiveSupport::TestCase
   test "the line under Your themes says what Export is for: download, add to your app or share" do
     page = render_home(themes: Theme.all)
 
-    hint = page.css("p").map { |line| line.text.strip }
+    line_under_heading = page.css("h2").find { |heading| heading.text.strip == "Your themes" }.next_element
 
-    assert_includes hint, "Open a theme to edit or rename it. Use Export to download it, add it to your app or share it with a link."
+    assert_equal "p", line_under_heading.name
+    assert_equal "Open a theme to edit or rename it. Use Export to download it, add it to your app or share it with a link.", line_under_heading.text.strip
   end
 
   private
