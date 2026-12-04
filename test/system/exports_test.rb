@@ -200,7 +200,10 @@ class ExportsTest < ApplicationSystemTestCase
     click_on "Copy command"
 
     assert_selector :testid, "file-command-copy", text: "Copied"
-    assert_selector :testid, "import-copy", text: "Copy", exact_text: true
-    assert_selector :testid, "import-copy-status", text: "", exact_text: true, visible: :all
+    assert_selector :testid, "file-command-copy-status", text: "Copied", visible: :all
+    # #confirm sets the button and the status in one tick and restores both after 2 s; a retrying wait would outlast
+    # that restore and hide a wrong confirmation of the published command, so these checks read the state once.
+    assert_selector :testid, "import-copy", text: "Copy", exact_text: true, wait: 0
+    assert_selector :testid, "import-copy-status", text: "", exact_text: true, visible: :all, wait: 0
   end
 end
