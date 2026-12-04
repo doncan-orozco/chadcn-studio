@@ -130,12 +130,15 @@ class Themes::PublicationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the swapped row of a theme not opened since it was made still opts out of prefetch" do
-    post themes_path, params: { theme: { name: "Acme", primary: "#1d4ed8" } }
-    made = Theme.order(:id).last
+    GenerateThemeJob.client = FakeGenerationClient.new
+    post generations_path, params: { generation: { prompt: "warm sunset" } }
+    made = Theme.find_by!(name: "warm sunset")
 
     post theme_publication_path(made), params: { from: "export_dialog", trigger: "row" }, as: :turbo_stream
 
     assert_select "turbo-stream[target=?] a[data-turbo-prefetch=false]", Components::Themes::Row.dom_id(made.id)
+  ensure
+    GenerateThemeJob.client = nil
   end
 
   test "publishing from the editor's dialog swaps no row" do

@@ -27,12 +27,22 @@ class Components::Themes::RowTest < ActiveSupport::TestCase
     assert_nil render_row(themes(:zinc)).at_css("a")["data-turbo-prefetch"]
   end
 
+  test "extra attributes reach the link without taking over its id or href" do
+    link = render_row(themes(:zinc), class: "extra", data: { testid: "home-row" }, id: "other", href: "/elsewhere").at_css("a")
+
+    assert_includes link["class"].split, "extra"
+    assert_includes link["class"].split, "flex"
+    assert_equal "home-row", link["data-testid"]
+    assert_equal Components::Themes::Row.dom_id(themes(:zinc).id), link["id"]
+    assert_equal edit_path(themes(:zinc)), link["href"]
+  end
+
   private
 
   def edit_path(theme) = Rails.application.routes.url_helpers.edit_theme_path(theme)
 
-  def render_row(theme, fresh_ids: [])
+  def render_row(theme, fresh_ids: [], **attrs)
     card = Themes::Presenter::Card.new(theme, base_url: "https://studio.test", fresh_ids: fresh_ids)
-    Nokogiri::HTML5.fragment(ApplicationController.render(Components::Themes::Row.new(card: card), layout: false))
+    Nokogiri::HTML5.fragment(ApplicationController.render(Components::Themes::Row.new(card: card, **attrs), layout: false))
   end
 end

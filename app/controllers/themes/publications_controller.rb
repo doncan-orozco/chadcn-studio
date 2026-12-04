@@ -25,13 +25,21 @@ class Themes::PublicationsController < ApplicationController
   end
 
   # Publishing or unpublishing from inside the Export dialog: the dialog comes back open on the new body (links or draft offer), the toggle and the header state follow.
+  # From a row's dialog the row's link follows too (its Published badge); never the item around it, where the open dialog lives.
   def render_dialog(model)
     sharing = Exports::Presenter::Sharing.new(model, base_url: request.base_url)
     compact = params[:trigger] == Components::Editor::ExportDialog::Body::TRIGGER_ROW
-    render turbo_stream: [
+    streams = [
       turbo_stream.replace(Components::Editor::ExportDialog.host_id(model.id), Components::Editor::ExportDialog.new(presenter: sharing, open: true, compact:)),
       turbo_stream.replace(Components::Editor::PublishToggle::FORM_ID, Components::Editor::PublishToggle.new(presenter: sharing)),
       turbo_stream.replace(Components::Editor::PublicationState::ID, Components::Editor::PublicationState.new(presenter: sharing))
     ]
+    streams << row_stream(model) if compact
+    render turbo_stream: streams
+  end
+
+  def row_stream(model)
+    card = Themes::Presenter::Card.new(model, base_url: request.base_url, fresh_ids: fresh_theme_ids)
+    turbo_stream.replace(Components::Themes::Row.dom_id(model.id), Components::Themes::Row.new(card:))
   end
 end
