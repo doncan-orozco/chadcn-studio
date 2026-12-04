@@ -18,6 +18,13 @@ class Components::Themes::DeleteButtonTest < ActiveSupport::TestCase
     assert_includes button["class"].split, "text-destructive"
   end
 
+  test "a caller's aria reaches the trigger without dropping its accessible name" do
+    button = render_button(aria: { describedby: "x" }).at_css("[data-slot=alert-dialog-trigger]")
+
+    assert_equal "Delete Zinc", button["aria-label"]
+    assert_equal "x", button["aria-describedby"]
+  end
+
   test "the default trigger keeps the outline look in the destructive color" do
     button = render_button.at_css("button[aria-label='Delete Zinc']")
 

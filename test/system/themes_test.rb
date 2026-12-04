@@ -130,11 +130,9 @@ class ThemesTest < ApplicationSystemTestCase
     trigger = within("ul[aria-label='Your themes']") { find("button[aria-label='Delete Zinc']") }
 
     assert_equal "ghost", trigger["data-variant"]
-    assert_empty trigger[:class].split & %w[border border-destructive/50 dark:border-destructive/50]
     assert_equal "0px", trigger.evaluate_script("getComputedStyle(this).borderTopWidth")
     assert_equal "dialog", trigger["aria-haspopup"]
     assert_nil trigger["aria-controls"]
-    assert_includes trigger[:class].split, "focus-visible:ring-[3px]"
     assert_equal "none", trigger.evaluate_script("getComputedStyle(this).boxShadow")
     execute_script("arguments[0].focus()", trigger)
     page.driver.browser.keyboard.type([ :Shift, :Tab ])

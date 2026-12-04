@@ -43,7 +43,7 @@ class Components::Themes::DeleteButton < Components::Base
 
   def dialog_id = "delete-theme-#{@theme_id}-dialog"
 
-  def trigger_button = Chadcn::Button.new(variant: @variant, size: @size, aria: { label: @label }, **button_attrs)
+  def trigger_button = Chadcn::Button.new(variant: @variant, size: @size, **button_attrs)
 
   # The confirm lives in the portaled content, outside the form, so it submits it by id. It is a plain submit button, not
   # AlertDialog::Action: Action closes (and may unmount) the content inside the click, before the browser submits. The
@@ -59,6 +59,8 @@ class Components::Themes::DeleteButton < Components::Base
     end
   end
 
-  # Every attribute the caller passes reaches the button; the destructive look is prepended to its class.
-  def button_attrs = @attrs.merge(class: [ @variant_classes, @attrs[:class] ].compact.join(" "))
+  # Every attribute the caller passes reaches the button; the destructive look is prepended to its class and the label is set last in its aria.
+  def button_attrs
+    @attrs.merge(class: [ @variant_classes, @attrs[:class] ].compact.join(" "), aria: { **@attrs[:aria], label: @label })
+  end
 end
