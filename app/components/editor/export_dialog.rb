@@ -30,7 +30,7 @@ class Components::Editor::ExportDialog < Components::Base
 
   def dialog
     render Chadcn::Dialog.new(id: "export-dialog-#{@presenter.id}", default_open: @open) do
-      render Chadcn::Dialog::Trigger.new(as_child: trigger) { "Export" }
+      render Chadcn::Dialog::Trigger.new(as_child: trigger) { trigger_text }
       render Chadcn::Dialog::Portal.new do
         render Chadcn::Dialog::Content.new(close_class: Components::Editor::HitArea::CLOSE, data: { testid: "export-panel" }) do
           heading
@@ -40,17 +40,19 @@ class Components::Editor::ExportDialog < Components::Base
     end
   end
 
-  # The editor's trigger carries the default look (see DIRTY); a row's stays outline. The accessible name starts with the visible text (WCAG 2.5.3); the editor's lone trigger needs no more than "Export".
+  # The editor's trigger carries the default look (see DIRTY); a row's stays outline. The accessible name starts with the visible text (WCAG 2.5.3): a row's "Export" is named after its theme; the editor's lone trigger says where the theme goes and needs no label.
   def trigger
     return Chadcn::Button.new(class: DIRTY, data: { testid: "export", editor__preview_target: "export" }) unless @compact
 
     Chadcn::Button.new(variant: "outline", size: "sm", aria: { label: @presenter.dialog_title }, data: { testid: "export" })
   end
 
+  def trigger_text = @compact ? "Export" : "Export to your app"
+
   def heading
     render Chadcn::Dialog::Header.new do
       render(Chadcn::Dialog::Title.new { @presenter.dialog_title })
-      render(Chadcn::Dialog::Description.new { "A shadcn theme.css, or the same theme as JSON." })
+      render(Chadcn::Dialog::Description.new { "Download theme.css and import it into your app, or publish it to import or share it by link." })
     end
   end
 end
