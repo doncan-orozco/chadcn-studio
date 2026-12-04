@@ -30,13 +30,19 @@ class Exports::Presenter::Css < Core::Presenter::Base
   def content_type = CONTENT_TYPE
   # Where `chadcn:theme:import` writes the theme in an app, so where a downloaded file belongs.
   def theme_file = "app/assets/tailwind/theme/theme.css"
-  # The import rewrites only the colors block of the app's theme file and validates first; saving over the file would drop the rest.
-  def save_instruction = "In your app's folder, run bin/rails theme:import[path/to/#{filename}]: it replaces the colors in #{theme_file} and keeps the rest."
+  # Leads into the file's command; the import rewrites only the colors block of the app's theme file and validates first, so
+  # nobody saves the download over that file and drops the rest.
+  def save_instruction = "In your app's folder, run:"
+  def file_import_command = rails_import("path/to/#{filename}")
+  def path_note = "Replace path/to/#{filename} with where you saved the file. The command replaces the colors in #{theme_file} and keeps the rest."
   # Only a published theme has a URL to import from.
   def import_alternative = published? ? "Or skip the file: run the import command below in your app's folder." : nil
-  def import_command = "bin/rails theme:import[#{url}]"
+  def import_command = rails_import(url)
 
   private
+
+  # Quoted because zsh reads unquoted square brackets as a file pattern.
+  def rails_import(source) = %(bin/rails "theme:import[#{source}]")
 
   # One line without comment delimiters, so a theme name cannot close the comment and inject CSS.
   def comment_text = "chadcn-studio #{name} #{url}".gsub(/\s+/, " ").gsub("*/", "* /").gsub("/*", "/ *").strip[0, 200]

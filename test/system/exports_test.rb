@@ -158,7 +158,7 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_current_path root_path
     assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
-    assert_match(%r{/t/slate\.css\]\z}, find(:testid, "import-command").text)
+    assert_match(%r{/t/slate\.css\]"\z}, find(:testid, "import-command").text)
   end
 
   test "the themes list exports from a card, and a draft publishes from the card's dialog" do
@@ -172,7 +172,7 @@ class ExportsTest < ApplicationSystemTestCase
     assert_current_path themes_path
     assert_selector :testid, "download-css"
     assert_selector "button[aria-label='Export Zinc']", count: 1
-    assert_match(%r{/t/zinc\.css\]\z}, find(:testid, "import-command").text)
+    assert_match(%r{/t/zinc\.css\]"\z}, find(:testid, "import-command").text)
     assert_predicate themes(:zinc).reload, :published?
   end
 
@@ -180,6 +180,7 @@ class ExportsTest < ApplicationSystemTestCase
     visit edit_theme_path(themes(:zinc))
 
     click_on "Export"
+
     assert_no_selector :testid, "file-command"
     find(:testid, "download-css").click
 
