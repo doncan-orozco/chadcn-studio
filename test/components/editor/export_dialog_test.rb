@@ -23,13 +23,16 @@ class Components::Editor::ExportDialogTest < ActiveSupport::TestCase
     template = render_dialog(themes(:blue)).at_css("template")
 
     assert_equal "Download theme.css and import it into your app; once published, import it or share it by its link.", description(template)
+    assert template.at_css("[data-testid=export-draft]")
   end
 
   test "a published theme's reopened dialog keeps the description true, with no offer to publish it again" do
     template = render_dialog(themes(:slate), open: true).at_css("template")
 
     assert_equal "Download theme.css and import it into your app; once published, import it or share it by its link.", description(template)
-    assert_not_includes description(template), "or publish it"
+    assert template.at_css("[data-testid=dialog-published]")
+    assert_nil template.at_css("[data-testid=export-draft]")
+    assert_nil template.at_css("[data-testid=export-publish]")
   end
 
   test "the editor's trigger reads as the way into your app, with no label of its own" do
