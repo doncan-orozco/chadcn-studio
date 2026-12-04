@@ -22,6 +22,15 @@ class Views::Themes::Edit::ToolbarTest < ActiveSupport::TestCase
     assert_nil status.at_css("b")
   end
 
+  # The row is bottom-aligned and the Name field has a label above it, so the status takes the controls' height (h-9) and
+  # centres its text in it. Centring it on the whole row would lift it above the control line.
+  test "the status is centred on the control line, not on the whole row" do
+    classes = render_status.classes
+
+    assert_empty %w[flex min-h-9 items-center] - classes
+    assert_not_includes classes, "self-center"
+  end
+
   private
 
   def render_status(**options)
