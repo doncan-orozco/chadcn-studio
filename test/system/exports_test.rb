@@ -206,4 +206,49 @@ class ExportsTest < ApplicationSystemTestCase
     assert_selector :testid, "import-copy", text: "Copy", exact_text: true, wait: 0
     assert_selector :testid, "import-copy-status", text: "", exact_text: true, visible: :all, wait: 0
   end
+
+  test "on a draft the fill moves from the CSS download to the file command's Copy" do
+    visit edit_theme_path(themes(:zinc))
+    click_on "Export"
+    primary = token_background("bg-primary")
+
+    # Colours transition, so each side is awaited rather than read once.
+    assert_selector(:testid, "download-css") { |button| background_of(button) == primary }
+    assert_selector(:testid, "export-publish") { |button| background_of(button) != primary }
+
+    find(:testid, "download-css").click
+
+    assert_selector(:testid, "file-command-copy") { |button| background_of(button) == primary }
+    assert_selector(:testid, "download-css") { |button| background_of(button) != primary && border_of(button) == "1px" }
+    assert_selector(:testid, "export-publish") { |button| background_of(button) != primary }
+  end
+
+  test "on a published theme the one filled button stays the import command's Copy through a download" do
+    visit edit_theme_path(themes(:slate))
+    click_on "Export"
+    primary = token_background("bg-primary")
+
+    assert_selector(:testid, "import-copy") { |button| background_of(button) == primary }
+
+    find(:testid, "download-css").click
+
+    assert_selector(:testid, "file-command-copy") { |button| background_of(button) != primary }
+    assert_selector(:testid, "download-css") { |button| background_of(button) != primary }
+    assert_selector(:testid, "download-json") { |button| background_of(button) != primary }
+    assert_selector(:testid, "import-copy") { |button| background_of(button) == primary }
+  end
+
+  private
+
+  def background_of(element) = element.evaluate_script("getComputedStyle(this).backgroundColor")
+
+  def border_of(element) = element.evaluate_script("getComputedStyle(this).borderTopWidth")
+
+  # The computed colour of a semantic token, read from a probe so the test never hard-codes a colour.
+  def token_background(utility)
+    evaluate_script(<<~JS)
+      (() => { const probe = document.createElement("span"); probe.className = "#{utility}"; document.body.append(probe)
+               const color = getComputedStyle(probe).backgroundColor; probe.remove(); return color })()
+    JS
+  end
 end

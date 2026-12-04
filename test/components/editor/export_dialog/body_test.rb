@@ -6,6 +6,8 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     Nokogiri::HTML.fragment(ApplicationController.render(Components::Editor::ExportDialog::Body.new(presenter: sharing), layout: false))
   end
 
+  def variant_of(html, testid) = html.at_css("[data-testid=#{testid}]")["data-variant"]
+
   test "the import command sits on its own row, Copy below it" do
     html = render_body(themes(:slate))
     command = html.at_css("[data-testid=import-command]")
@@ -79,13 +81,28 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_nil html.at_css("[data-testid=import-command]")
   end
 
-  test "the dialog has one filled button per state: Publish on a draft, the CSS download once published" do
-    draft = render_body(themes(:zinc))
-    published = render_body(themes(:slate))
+  test "on a draft the CSS download is the filled button and Publish is outline" do
+    html = render_body(themes(:zinc))
 
-    assert_includes draft.at_css("[data-testid=export-publish]")["class"], "bg-primary"
-    assert_not_includes draft.at_css("[data-testid=download-css]")["class"], "bg-primary"
-    assert_includes published.at_css("[data-testid=download-css]")["class"], "bg-primary"
+    assert_equal "default", variant_of(html, "download-css")
+    assert_equal "outline", variant_of(html, "export-publish")
+    assert_equal "outline", variant_of(html, "download-json")
+  end
+
+  test "on a published theme the import command's Copy is the filled button and both downloads are outline" do
+    html = render_body(themes(:slate))
+
+    assert_equal "default", variant_of(html, "import-copy")
+    assert_equal "outline", variant_of(html, "download-css")
+    assert_equal "outline", variant_of(html, "download-json")
+    assert_equal "outline", variant_of(html, "file-command-copy")
+  end
+
+  test "on a draft the file command's Copy, hidden until a download, is filled for when it appears" do
+    after = render_body(themes(:zinc)).at_css("[data-testid=download-next]")
+
+    assert after.key?("hidden")
+    assert_equal "default", variant_of(after, "file-command-copy")
   end
 
   test "a draft is downloadable right away through the studio's draft export, a published theme through its public URL" do
