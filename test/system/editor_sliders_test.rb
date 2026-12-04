@@ -39,6 +39,23 @@ class EditorSlidersTest < ApplicationSystemTestCase
     assert_selector "[data-testid=neutral-tint] [role=slider][aria-valuetext='#{find(:testid, "neutral-tint-value").text}']"
   end
 
+  test "one step up from the default tint colors the preview's page and cards" do
+    white = %w[--background --card].index_with { "oklch(1 0 0)" }
+
+    assert_equal white, preview_surfaces
+
+    find(:testid, "group-surfaces").click
+    find(:testid, "neutral-tint").find("[role=slider]").execute_script("this.focus()")
+    page.driver.browser.keyboard.type(:Right)
+
+    assert_selector :testid, "neutral-tint-value", exact_text: "45%"
+    # The style arrives after a derivation round trip, which outlasts the default wait on a loaded machine.
+    assert_selector :testid, "preview-root", style: /--background: oklch\(0\.99\d 0\.00[1-9]/, wait: 10
+    surfaces = preview_surfaces
+
+    assert_equal [ surfaces["--background"] ], surfaces.values.uniq
+  end
+
   test "the Surfaces popover holds its slider and its values inside its box" do
     find(:testid, "group-surfaces").click
 
@@ -59,6 +76,10 @@ class EditorSlidersTest < ApplicationSystemTestCase
   end
 
   private
+
+  def preview_surfaces
+    %w[--background --card].index_with { |name| evaluate_script("arguments[0].style.getPropertyValue('#{name}')", find(:testid, "preview-root")).strip }
+  end
 
   # Mirrors Number(x.toFixed(d)) in slider_speech_controller.js: 21.0 is "21", 48.8 is "48.8".
   def spoken(value, digits)

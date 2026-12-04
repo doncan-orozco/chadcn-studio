@@ -4,12 +4,14 @@ class Themes::Service::HarmonyTest < ActiveSupport::TestCase
   include PaletteAssertions
 
   BLUE = { primary: "oklch(0.55 0.2 250)", tint: 0.5 }.freeze
+  LIGHT_SURFACES = %w[background card popover].freeze
+  TINTED_STEPS = (9..20).map { |step| step * 0.05 }.freeze
 
   test "the worked example of derivation.md reproduces" do
     palette = Themes::Service::Harmony.call(BLUE)
 
     {
-      root: { "background" => "oklch(1 0 0)", "foreground" => "oklch(0.141 0.008 250)", "primary" => "oklch(0.55 0.2 250)",
+      root: { "background" => "oklch(0.994 0.01 250)", "foreground" => "oklch(0.141 0.008 250)", "primary" => "oklch(0.55 0.2 250)",
               "primary-foreground" => "oklch(0.985 0 0)", "secondary" => "oklch(0.967 0.008 250)",
               "muted-foreground" => "oklch(0.54 0.016 250)", "border" => "oklch(0.92 0.008 250)",
               "ring" => "oklch(0.705 0.12 250)", "chart-1" => "oklch(0.65 0.2 210)", "chart-5" => "oklch(0.65 0.2 290)",
@@ -90,29 +92,46 @@ class Themes::Service::HarmonyTest < ActiveSupport::TestCase
     assert_equal "oklch(0.8 0.1 10)", palette.dark["ring"]
   end
 
-  test "light background, card and popover stay white up to the middle tint and take the hue above it" do
-    assert_equal "oklch(1 0 0)", Themes::Service::Harmony.call(BLUE.merge(tint: 0.5)).root["background"]
-
-    surfaces = Themes::Service::Harmony.call(BLUE.merge(tint: 1)).root.slice("background", "card", "popover").values.uniq
-
-    assert_equal [ "oklch(0.985 0.025 250)" ], surfaces
+  test "light background, card and popover stay white up to the default tint" do
+    [ 0, Themes::Service::Harmony::DEFAULTS[:tint] ].each do |tint|
+      assert_equal [ "oklch(1 0 0)" ], light_surfaces(tint), "tint #{tint}"
+    end
   end
 
-  test "the surface tint grows with the tint and keeps every text pair readable" do
-    chromas = [ 0.6, 0.8, 1.0 ].map { |tint| Themes::Oklch.parse(Themes::Service::Harmony.call(BLUE.merge(tint: tint)).root["background"]).chroma }
+  test "one slider step above the default already tints the light surfaces" do
+    surfaces = light_surfaces(0.45)
 
-    assert_equal chromas.sort, chromas
+    assert_equal [ "oklch(0.996 0.007 250)" ], surfaces
+  end
+
+  test "the light surfaces reach their strongest tint at 1" do
+    assert_equal [ "oklch(0.985 0.025 250)" ], light_surfaces(1)
+  end
+
+  test "the surface tint grows with every slider step" do
+    chromas = TINTED_STEPS.map { |tint| Themes::Oklch.parse(light_surfaces(tint).first).chroma }
+
     assert_operator chromas.first, :>, 0
-    [ 250, 30, 140 ].each do |hue|
-      assert_empty Chadcn::Theme.validate(Themes::Service::Harmony.call(primary: "oklch(0.55 0.2 #{hue})", tint: 1), strict: true)[:errors]
+    chromas.each_cons(2) { |lower, higher| assert_operator higher, :>, lower }
+  end
+
+  test "every tinted slider step keeps every text pair readable" do
+    [ 250, 30, 140 ].product(TINTED_STEPS).each do |hue, tint|
+      palette = Themes::Service::Harmony.call(primary: "oklch(0.55 0.2 #{hue})", tint: tint)
+
+      assert_empty Chadcn::Theme.validate(palette, strict: true)[:errors], "hue #{hue} tint #{tint}"
     end
   end
 
   test "the light sidebar never sits above the page surface" do
-    [ 0.5, 0.9, 1.0 ].each do |tint|
+    [ 0.45, 0.9, 1.0 ].each do |tint|
       light = Themes::Service::Harmony.call(BLUE.merge(tint: tint)).root
 
       assert_operator Themes::Oklch.parse(light["sidebar"]).lightness, :<=, Themes::Oklch.parse(light["background"]).lightness
     end
   end
+
+  private
+
+  def light_surfaces(tint) = Themes::Service::Harmony.call(BLUE.merge(tint: tint)).root.slice(*LIGHT_SURFACES).values.uniq
 end

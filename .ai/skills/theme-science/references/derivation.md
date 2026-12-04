@@ -7,7 +7,7 @@
 | Input | Type | Default | Notes |
 |---|---|---|---|
 | `primary` | `Oklch` (L, C, H) | zinc's `0.21 0.006 285.885` | the one choice the user has to make |
-| `tint` | Float 0..1 | 0.4 | how much of the primary hue the neutrals carry; 0 is pure gray |
+| `tint` | Float 0..1 | `SURFACE_TINT_START` (0.4) | how much of the primary hue the neutrals carry; 0 is pure gray |
 | `radius` | String (rem) | `"0.625rem"` | passed through |
 | `chart_offsets` | five Floats (degrees) | `[-40, -20, 0, 20, 40]` | relative to the primary hue |
 | `overrides` | `{ "light" => { name => value }, "dark" => {...} }` | `{}` | per-variable hand edits, applied last |
@@ -19,7 +19,7 @@ NEUTRAL_CHROMA_MAX = 0.015
 LIGHT_STEPS = { "sidebar" => 0.985, "secondary" => 0.967, "muted" => 0.967, "accent" => 0.967,
                 "border" => 0.92, "input" => 0.92, "muted-foreground" => 0.54, "foreground" => 0.141,
                 "secondary-foreground" => 0.21, "accent-foreground" => 0.21 }.freeze
-SURFACE_TINT_START = 0.5          # at or below this tint the light background/card/popover are oklch(1 0 0)
+SURFACE_TINT_START = 0.4          # the default tint; at or below it the light background/card/popover are oklch(1 0 0)
 SURFACE_CHROMA_MAX = 0.025        # their chroma at tint 1
 SURFACE_LIGHTNESS_DIP_MAX = 0.015 # their lightness drop at tint 1 (1 -> the sidebar step 0.985)
 DARK_STEPS  = { "background" => 0.141, "card" => 0.21, "popover" => 0.21, "sidebar" => 0.21,
@@ -40,7 +40,7 @@ REPAIR_MAX_STEPS = 10
 ## Steps
 
 1. **Neutral color.** `neutral(l) = Oklch.new(l, tint * NEUTRAL_CHROMA_MAX, primary.hue)`.
-2. **Light surfaces.** `background`, `card`, `popover` = one surface: `oklch(1 0 0)` while `tint <= SURFACE_TINT_START`, above it `Oklch.new(1 - SURFACE_LIGHTNESS_DIP_MAX * s, SURFACE_CHROMA_MAX * s, primary.hue)` with `s = (tint - 0.5) / 0.5` (tint 1 -> `oklch(0.985 0.025 H)`); `sidebar` = neutral(0.985); `secondary`, `muted`, `accent` = neutral(0.967); `border`, `input` = neutral(0.92).
+2. **Light surfaces.** `background`, `card`, `popover` = one surface: `oklch(1 0 0)` while `tint <= SURFACE_TINT_START`, above it `Oklch.new(1 - SURFACE_LIGHTNESS_DIP_MAX * s, SURFACE_CHROMA_MAX * s, primary.hue)` with `s = sqrt(clamp((tint - SURFACE_TINT_START) / (1 - SURFACE_TINT_START), 0, 1))` (the root makes the first slider step visible: tint 0.45 -> `oklch(0.996 0.007 H)`, tint 1 -> `oklch(0.985 0.025 H)`); `sidebar` = neutral(0.985); `secondary`, `muted`, `accent` = neutral(0.967); `border`, `input` = neutral(0.92).
 3. **Light text.** `foreground`, `card-foreground`, `popover-foreground`, `sidebar-foreground` = neutral(0.141); `muted-foreground` = neutral(0.54) with chroma raised to `max(neutral chroma, 0.016)` so muted text keeps a hint of hue; `secondary-foreground`, `accent-foreground` = neutral(0.21).
 4. **Light brand.** `primary` = input; `primary-foreground` = candidate with the higher `Chadcn::Theme.contrast` against `primary` (white candidate `oklch(0.985 0 0)` vs dark candidate neutral(0.141)).
 5. **Light lines.** `ring` = `Oklch.new(0.705, primary.chroma * 0.6, primary.hue)`.
@@ -60,7 +60,7 @@ Input: `primary = oklch(0.55 0.20 250)` (a saturated blue), `tint = 0.5`, radius
 
 | Variable | Light | Dark |
 |---|---|---|
-| `background` | `oklch(1 0 0)` | `oklch(0.141 0.008 250)` |
+| `background` | `oklch(0.994 0.01 250)` | `oklch(0.141 0.008 250)` |
 | `foreground` | `oklch(0.141 0.008 250)` | `oklch(0.985 0.008 250)` |
 | `primary` | `oklch(0.55 0.2 250)` | `oklch(0.7 0.16 250)` |
 | `primary-foreground` | `oklch(0.985 0 0)` (white wins: ~5.6:1) | `oklch(0.141 0.008 250)` (dark wins) |

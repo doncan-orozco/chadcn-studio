@@ -102,7 +102,7 @@ class Components::Editor::GroupDialog < Components::Base
   def surfaces
     advanced_link
     render Components::Editor::SliderField.new(id: "neutral-tint", label: "Neutral tint", value: @group.tint, min: 0, max: 1, step: 0.05, live: false, name: "theme[inputs][tint]",
-                                               speak: TINT_SPEECH, ends: [ "Gray", "Brand color" ], hint: "How much of your brand color the backgrounds and borders pick up.")
+                                               speak: TINT_SPEECH, ends: [ "Gray", "Brand color" ], hint: @group.tint_hint)
     rows_list
     all_values_link
   end
