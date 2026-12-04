@@ -95,23 +95,24 @@ class Components::Editor::ExportDialog::Body < Components::Base
 
   def download_buttons
     # One filled button, on the current step: a draft's CSS download (until it is used); once published, the import command's Copy.
-    render Chadcn::Button.new(as_child: :a, href: @presenter.css.download_path, download: @presenter.css.filename, variant: (@presenter.published? ? "outline" : "default"), class: (YIELDED unless @presenter.published?), data: { testid: "download-css", action: "editor--export#downloaded" }) { @presenter.css.download_label }
+    # The dialog opens with focus on that same step (`data-export-start`), so a stray Enter never publishes or unpublishes.
+    render Chadcn::Button.new(as_child: :a, href: @presenter.css.download_path, download: @presenter.css.filename, variant: (@presenter.published? ? "outline" : "default"), class: (YIELDED unless @presenter.published?), data: { testid: "download-css", action: "editor--export#downloaded", export_start: (true unless @presenter.published?) }) { @presenter.css.download_label }
     render Chadcn::Button.new(as_child: :a, href: @presenter.json.download_path, download: @presenter.json.filename, variant: "outline", data: { testid: "download-json" }) { "Download JSON" }
   end
 
   def import_command
     div(class: "grid gap-1", role: "group", aria: { labelledby: "import-command-label" }) do
       p(id: "import-command-label", class: "text-sm font-medium leading-none") { "Import into a chadcn app" }
-      command_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy", copy_variant: "default")
+      command_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy", copy_variant: "default", start: true)
     end
   end
 
   # A command to paste in a terminal, its Copy button below, and the line that announces the copy; the caller provides the
   # `editor--export` scope.
-  def command_block(command, testid:, copy_testid:, copy_label:, copy_variant:)
+  def command_block(command, testid:, copy_testid:, copy_label:, copy_variant:, start: nil)
     code(class: "block w-full break-words rounded-md border bg-muted px-3 py-2 font-mono text-xs", data: { testid:, editor__export_target: "source" }) { with_wrap_points(command) }
     div(class: "flex justify-end") do
-      render Chadcn::Button.new(type: "button", variant: copy_variant, data: { testid: copy_testid, editor__export_target: "button", action: "editor--export#copy" }) { copy_label }
+      render Chadcn::Button.new(type: "button", variant: copy_variant, data: { testid: copy_testid, editor__export_target: "button", action: "editor--export#copy", export_start: start }) { copy_label }
     end
     span(class: "sr-only", role: "status", data: { testid: "#{copy_testid}-status", editor__export_target: "status" })
   end

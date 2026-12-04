@@ -3,6 +3,7 @@
 # Getting the theme out: download the CSS or JSON and read the command that imports the public URL. A draft has no URL
 # yet, so the dialog offers to publish it in place. The gem mounts the portal from an inert template on every open, so
 # the publication answers with a Turbo Stream that replaces this whole host with the dialog open on the published body.
+# The host also tells `editor--export` where the dialog starts: the gem skips links, so on a draft it would focus Publish.
 class Components::Editor::ExportDialog < Components::Base
   # While the theme is saved, the editor's Export is the page's one primary (the default Button look). At the first edit the preview
   # controller sets `data-dirty` on it and Save takes the primary: this is a copy of `Chadcn::Button::VARIANTS["outline"]` behind
@@ -23,13 +24,20 @@ class Components::Editor::ExportDialog < Components::Base
   end
 
   def view_template
-    div(id: self.class.host_id(@presenter.id), class: "contents") { dialog }
+    div(id: self.class.host_id(@presenter.id), class: "contents", data: focus_data) { dialog }
   end
 
   private
 
+  # The gem dispatches the event on its own element, inside this host; the param names the dialog whose content to look into.
+  def focus_data
+    { controller: "editor--export", action: "chadcn--dialog:open-auto-focus->editor--export#focusStart", editor__export_dialog_id_param: dialog_id }
+  end
+
+  def dialog_id = "export-dialog-#{@presenter.id}"
+
   def dialog
-    render Chadcn::Dialog.new(id: "export-dialog-#{@presenter.id}", default_open: @open) do
+    render Chadcn::Dialog.new(id: dialog_id, default_open: @open) do
       render Chadcn::Dialog::Trigger.new(as_child: trigger) { trigger_text }
       render Chadcn::Dialog::Portal.new do
         render Chadcn::Dialog::Content.new(close_class: Components::Editor::HitArea::CLOSE, data: { testid: "export-panel" }) do
