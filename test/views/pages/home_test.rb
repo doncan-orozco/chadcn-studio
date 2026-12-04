@@ -48,6 +48,15 @@ class Views::Pages::HomeTest < ActiveSupport::TestCase
     assert_equal "Open a theme to edit or rename it. Use Export to download it, add it to your app or share it with a link.", line_under_heading.text.strip
   end
 
+  test "each row's Delete is a ghost button, so it is not the loudest control of the row" do
+    page = render_home(themes: Theme.all)
+
+    triggers = page.css("ul[aria-label='Your themes'] [data-slot=alert-dialog-trigger]")
+
+    assert_equal Theme.count, triggers.size
+    assert_equal [ "ghost" ], triggers.map { |trigger| trigger["data-variant"] }.uniq
+  end
+
   private
 
   def edit_path(theme) = Rails.application.routes.url_helpers.edit_theme_path(theme)
