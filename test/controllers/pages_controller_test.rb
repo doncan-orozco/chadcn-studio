@@ -55,7 +55,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   test "home says where a theme row leads: one Edit or rename cue on each row and a line under Your themes" do
     get root_path
 
-    assert_select "main p", text: "Open a theme to edit or rename it. Use Export to publish it."
+    assert_select "main p", text: "Open a theme to edit or rename it. Use Export to download it, add it to your app or share it with a link."
     Themes::Query::Recent.call.limit(PagesController::HOME_THEMES).each do |theme|
       assert_select "main ul[aria-label='Your themes'] a[href=?] span:not([data-link-name])", edit_theme_path(theme), text: "Edit or rename"
     end

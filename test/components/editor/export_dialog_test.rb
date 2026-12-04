@@ -17,10 +17,16 @@ class Components::Editor::ExportDialogTest < ActiveSupport::TestCase
     assert_not_equal dialog_id(blue), dialog_id(slate)
   end
 
-  test "the editor's trigger is a plain Export button" do
+  test "the dialog's description names both ways into an app: download and import, or publish and import or share by link" do
+    template = render_dialog(themes(:blue)).at_css("template")
+
+    assert_includes template.text, "Download theme.css and import it into your app, or publish it to import or share it by link."
+  end
+
+  test "the editor's trigger reads as the way into your app, with no label of its own" do
     trigger = render_dialog(themes(:blue)).at_css("[data-testid=export]")
 
-    assert_equal "Export", trigger.text.strip
+    assert_equal "Export to your app", trigger.text.strip
     assert_nil trigger["aria-label"]
   end
 
