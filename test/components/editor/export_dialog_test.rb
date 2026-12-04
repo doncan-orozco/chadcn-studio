@@ -6,6 +6,8 @@ class Components::Editor::ExportDialogTest < ActiveSupport::TestCase
     Nokogiri::HTML5.fragment(ApplicationController.render(Components::Editor::ExportDialog.new(presenter: sharing, **options), layout: false))
   end
 
+  def description(template) = template.at_css("[data-slot=dialog-description]").text.strip
+
   def dialog_id(html) = html.at_css("[data-chadcn--dialog-id-value]")["data-chadcn--dialog-id-value"]
 
   test "the host and the dialog are named after the theme, so several can share a page" do
@@ -17,10 +19,26 @@ class Components::Editor::ExportDialogTest < ActiveSupport::TestCase
     assert_not_equal dialog_id(blue), dialog_id(slate)
   end
 
-  test "the editor's trigger is a plain Export button" do
+  test "the dialog's description names both ways into an app: download and import, or once published import or share by its link" do
+    template = render_dialog(themes(:blue)).at_css("template")
+
+    assert_equal "Download theme.css and import it into your app; once published, import it or share it by its link.", description(template)
+    assert template.at_css("[data-testid=export-draft]")
+  end
+
+  test "a published theme's reopened dialog keeps the description true, with no offer to publish it again" do
+    template = render_dialog(themes(:slate), open: true).at_css("template")
+
+    assert_equal "Download theme.css and import it into your app; once published, import it or share it by its link.", description(template)
+    assert template.at_css("[data-testid=dialog-published]")
+    assert_nil template.at_css("[data-testid=export-draft]")
+    assert_nil template.at_css("[data-testid=export-publish]")
+  end
+
+  test "the editor's trigger reads as the way into your app, with no label of its own" do
     trigger = render_dialog(themes(:blue)).at_css("[data-testid=export]")
 
-    assert_equal "Export", trigger.text.strip
+    assert_equal "Export to your app", trigger.text.strip
     assert_nil trigger["aria-label"]
   end
 
