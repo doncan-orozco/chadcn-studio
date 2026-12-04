@@ -125,6 +125,8 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     html = render_body(themes(:slate))
     scope = html.at_css("[data-testid=file-command]").ancestors.find { |node| node["data-controller"] == "editor--export" }
 
+    assert_equal "group", scope["role"]
+    assert_equal "Import command for the downloaded file", scope["aria-label"]
     assert_equal "Copied", scope["data-editor--export-copied-label-value"]
     assert_nil scope.at_css("[data-testid=import-command]")
     assert_nil scope.at_css("[data-testid=download-css]")

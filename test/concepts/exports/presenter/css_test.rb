@@ -39,9 +39,11 @@ class Exports::Presenter::CssTest < ActiveSupport::TestCase
     published = Exports::Presenter::Css.new(themes(:slate), base_url: BASE)
 
     assert_equal %(bin/rails "theme:import[path/to/theme.css]"), draft.file_import_command
-    assert_includes draft.save_instruction, "In your app's folder"
-    assert_not_includes draft.save_instruction, "theme:import"
-    assert_includes draft.path_note, "Replace path/to/theme.css"
+    assert_includes draft.run_lead, "In your app's folder"
+    assert_not_includes draft.run_lead, "theme:import"
+    assert_includes draft.path_note, "Replace path/to/theme.css with the file's full path"
+    assert_includes draft.path_note, "or its path from your app's folder"
+    assert_includes draft.path_note, "~ is not expanded"
     assert_includes draft.path_note, "app/assets/tailwind/theme/theme.css"
     assert_includes draft.path_note, "keeps the rest"
     assert_nil draft.import_alternative

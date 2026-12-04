@@ -44,7 +44,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
   # file, which path to replace in it, and the published import command as the alternative when the theme has one.
   def next_steps
     div(class: "grid gap-1 text-sm text-muted-foreground", hidden: true, data: { testid: "download-next", editor__export_target: "afterDownload" }) do
-      p { @presenter.css.save_instruction }
+      p { @presenter.css.run_lead }
       file_command
       p { @presenter.css.path_note }
       p { @presenter.css.import_alternative } if @presenter.css.import_alternative
@@ -53,7 +53,8 @@ class Components::Editor::ExportDialog::Body < Components::Base
 
   # Its own controller scope, so its Copy reads and confirms this command and never the published one.
   def file_command
-    div(class: "grid gap-1 text-foreground", data: { controller: "editor--export", editor__export_copied_label_value: "Copied" }) do
+    div(class: "grid gap-1 text-foreground", role: "group", aria: { label: "Import command for the downloaded file" },
+        data: { controller: "editor--export", editor__export_copied_label_value: "Copied" }) do
       command_block(@presenter.css.file_import_command, testid: "file-command", copy_testid: "file-command-copy", copy_label: "Copy command")
     end
   end

@@ -191,4 +191,16 @@ class ExportsTest < ApplicationSystemTestCase
     assert_selector :testid, "file-command-copy-status", text: "Copied", visible: :all
     assert_selector :testid, "file-command-copy", text: "Copy command", exact_text: true, wait: 5
   end
+
+  test "on a published theme the file's Copy confirms only its own button" do
+    visit edit_theme_path(themes(:slate))
+    click_on "Export"
+    find(:testid, "download-css").click
+
+    click_on "Copy command"
+
+    assert_selector :testid, "file-command-copy", text: "Copied"
+    assert_selector :testid, "import-copy", text: "Copy", exact_text: true
+    assert_selector :testid, "import-copy-status", text: "", exact_text: true, visible: :all
+  end
 end
