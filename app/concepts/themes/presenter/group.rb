@@ -13,6 +13,8 @@ class Themes::Presenter::Group < Core::Presenter::Base
   # The variables a person reaches for most when pinning one, listed first in Advanced.
   PINNED_FIRST = %w[primary border ring].freeze
   PINNABLE = %w[surfaces charts sidebar].freeze
+  # The groups whose panel lists their variables as read-only rows; Radius is its slider, Advanced swaps its own fields.
+  LISTED = %w[brand surfaces charts sidebar].freeze
 
   DEFINITIONS = {
     "brand" => { label: "Brand color", description: "Pick the primary color; the rest of the palette follows.", variables: BRAND },
@@ -101,6 +103,9 @@ class Themes::Presenter::Group < Core::Presenter::Base
 
   # Whether the panel offers a way to Advanced: the groups whose variables are shown as read-only rows.
   def pinnable? = PINNABLE.include?(key)
+
+  # Whether the panel lists the group's variables, so the derivation stream refreshes them.
+  def lists_rows? = LISTED.include?(key)
 
   def variables = definition[:variables]
   def modes = MODES

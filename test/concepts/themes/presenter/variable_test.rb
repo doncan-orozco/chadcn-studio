@@ -45,4 +45,28 @@ class Themes::Presenter::VariableTest < ActiveSupport::TestCase
     assert_nil row.dark_style
     assert_nil row.dark_readable
   end
+
+  test "a row's values are light then dark, each with its caption, hex, titles, style and swatch name" do
+    theme = themes(:zinc)
+    light, dark = Themes::Presenter::Variable.new(theme).row("primary").values
+    hex = Themes::Oklch.parse(theme.dark["primary"]).to_hex
+
+    assert_equal %w[light dark], [ light.mode, dark.mode ]
+    assert_equal %w[Light Dark], [ light.caption, dark.caption ]
+    assert_equal hex, dark.text
+    assert_equal "Dark --primary: #{theme.dark['primary']}", dark.title
+    assert_equal "background-color: #{theme.dark['primary']}", dark.style
+    assert_equal [ "Dark Brand color", "Dark --primary" ], [ dark.swatch_label, dark.swatch_title ]
+    assert_equal "Light --primary: #{theme.light['primary']}", light.title
+  end
+
+  test "a value that is not a color reads as stored, titled by the CSS name alone, without a style" do
+    theme = themes(:zinc)
+    light, dark = Themes::Presenter::Variable.new(theme).row("radius").values
+
+    assert_equal [ theme.light["radius"], "Same as light" ], [ light.text, dark.text ]
+    assert_equal [ "Light --radius", "Dark --radius" ], [ light.title, dark.title ]
+    assert_nil light.style
+    assert_nil dark.style
+  end
 end

@@ -4,7 +4,7 @@
 # groups and the theme page so both say the same thing; the values themselves come from the wrapped theme (theme-science R1).
 # `label`, `hex` and `readable` stay class methods for callers with a value but no theme (the Advanced override placeholder).
 class Themes::Presenter::Variable < Core::Presenter::Base
-  # What each variable colors; the CSS name stays beside it for people who export.
+  # What each variable colors; the CSS name is a hover title in the editor and sits beside the label only on the theme page.
   LABELS = {
     "background" => "Page background", "foreground" => "Page text", "primary" => "Brand color", "primary-foreground" => "Text on brand color",
     "destructive" => "Destructive color", "border" => "Borders", "input" => "Input borders", "ring" => "Focus ring", "sidebar-border" => "Sidebar borders", "sidebar-ring" => "Sidebar focus ring", "radius" => "Corner radius"
@@ -18,7 +18,26 @@ class Themes::Presenter::Variable < Core::Presenter::Base
 
   private_constant :LABELS, :SURFACE_NAMES, :SAME_AS_LIGHT
 
-  Row = Data.define(:name, :label, :light, :light_style, :light_readable, :dark, :dark_style, :dark_readable)
+  # One mode's line of a row, ready to print: what it says, its hover titles and how its swatch is painted and named.
+  ModeValue = Data.define(:mode, :caption, :text, :title, :style, :swatch_label, :swatch_title)
+
+  Row = Data.define(:name, :label, :light, :light_style, :light_readable, :dark, :dark_style, :dark_readable) do
+    # Light, then dark.
+    def values
+      [ mode_value(mode: "light", stored: light, style: light_style, readable: light_readable),
+        mode_value(mode: "dark", stored: dark, style: dark_style, readable: dark_readable) ]
+    end
+
+    private
+
+    # The hex as a person types it (the stored value when it is not a color); the title carries the CSS name, with the stored
+    # value after it when the text shows something else.
+    def mode_value(mode:, stored:, style:, readable:)
+      caption = mode.capitalize
+      term = "#{caption} #{name}"
+      ModeValue.new(mode:, caption:, text: readable || stored, title: readable ? "#{term}: #{stored}" : term, style:, swatch_label: "#{caption} #{label}", swatch_title: term)
+    end
+  end
 
   # "Card text" for card-foreground, "Chart color 3" for chart-3; the CSS name when nothing better is known.
   def self.label(variable)

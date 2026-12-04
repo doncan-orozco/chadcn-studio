@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# The Turbo Stream of a successful derivation: the palette the preview root carries, the group summaries and variable
-# lists, the advanced fields (derived values as placeholders) and the half of the brand controls the person did not touch.
+# The Turbo Stream of a successful derivation: the palette the preview root carries, the group summaries, the variable
+# lists of the panels that show one, the advanced fields (derived values as placeholders) and the half of the brand
+# controls the person did not touch.
 class Components::Editor::Derived < Components::Base
   register_element :turbo_stream
 
@@ -32,7 +33,7 @@ class Components::Editor::Derived < Components::Base
 
   def group_streams(group)
     replace(group.summary_id) { plain group.summary }
-    replace(group.rows_id) { render Components::Editor::VariableRows.new(rows: group.rows) } unless group.variables.empty? || group.key == "advanced"
+    replace(group.rows_id) { render Components::Editor::VariableRows.new(rows: group.rows) } if group.lists_rows?
     advanced_streams(group) if group.key == "advanced"
   end
 

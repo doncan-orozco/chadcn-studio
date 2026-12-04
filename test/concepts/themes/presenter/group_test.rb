@@ -147,6 +147,12 @@ class Themes::Presenter::GroupTest < ActiveSupport::TestCase
     assert_equal %w[surfaces charts sidebar], pinnable
   end
 
+  test "only brand, surfaces, charts and sidebar list their variables in the panel" do
+    listing = Themes::Presenter::Group.all(@theme).select(&:lists_rows?).map(&:key)
+
+    assert_equal %w[brand surfaces charts sidebar], listing
+  end
+
   test "the brand swatch id is the stream target of the brand swatch" do
     assert_equal "brand-swatch", Themes::Presenter::Group.new(@theme, key: "brand").swatch_id
   end
