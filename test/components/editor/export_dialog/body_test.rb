@@ -20,10 +20,10 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     command = html.at_css("[data-testid=import-command]")
 
     assert_no_match(/break-all/, command["class"])
-    assert_equal "bin/rails theme:import[https://studio.test/t/slate.css]", command.text
+    assert_equal %(bin/rails "theme:import[https://studio.test/t/slate.css]"), command.text
     assert_operator command.css("wbr").size, :>=, 3
     assert_no_match(%r{slate\.<wbr|sla<wbr|\.<wbr>css}, command.inner_html)
-    assert_includes command.inner_html, "slate.css]"
+    assert_includes command.inner_html, %(slate.css]")
     assert_not_includes command.inner_html, "/<wbr>/"
   end
 
@@ -106,5 +106,29 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
 
     assert row.at_css("input[name=trigger][value=row]")
     assert_nil render_body(themes(:zinc)).at_css("input[name=trigger]")
+  end
+
+  test "after a download the file's command sits in its own code block with Copy, and one line says to replace the path" do
+    [ :zinc, :slate ].each do |name|
+      after = render_body(themes(name)).at_css("[data-testid=download-next]")
+      command = after.at_css("code[data-testid=file-command]")
+
+      assert_equal %(bin/rails "theme:import[path/to/theme.css]"), command.text
+      assert_equal "source", command["data-editor--export-target"]
+      assert_equal "Copy command", after.at_css("[data-testid=file-command-copy]").text.strip
+      assert after.at_css("[data-testid=file-command-copy-status][role=status]")
+      assert_includes after.text, "Replace path/to/theme.css"
+    end
+  end
+
+  test "the file command copies within its own scope, never the published command" do
+    html = render_body(themes(:slate))
+    scope = html.at_css("[data-testid=file-command]").ancestors.find { |node| node["data-controller"] == "editor--export" }
+
+    assert_equal "group", scope["role"]
+    assert_equal "Import command for the downloaded file", scope["aria-label"]
+    assert_equal "Copied", scope["data-editor--export-copied-label-value"]
+    assert_nil scope.at_css("[data-testid=import-command]")
+    assert_nil scope.at_css("[data-testid=download-css]")
   end
 end

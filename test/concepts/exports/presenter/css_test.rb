@@ -31,16 +31,21 @@ class Exports::Presenter::CssTest < ActiveSupport::TestCase
     assert_equal "Download theme.css", export.download_label
     assert_equal "Downloaded theme.css", export.downloaded_label
     assert_equal "text/css", export.content_type
-    assert_equal "bin/rails theme:import[#{URL}]", export.import_command
+    assert_equal %(bin/rails "theme:import[#{URL}]"), export.import_command
   end
 
   test "it says where a downloaded file goes and offers the import command only once published" do
     draft = Exports::Presenter::Css.new(themes(:zinc), base_url: BASE)
     published = Exports::Presenter::Css.new(themes(:slate), base_url: BASE)
 
-    assert_includes draft.save_instruction, "bin/rails theme:import[path/to/theme.css]"
-    assert_includes draft.save_instruction, "app/assets/tailwind/theme/theme.css"
-    assert_includes draft.save_instruction, "keeps the rest"
+    assert_equal %(bin/rails "theme:import[path/to/theme.css]"), draft.file_import_command
+    assert_includes draft.run_lead, "In your app's folder"
+    assert_not_includes draft.run_lead, "theme:import"
+    assert_includes draft.path_note, "Replace path/to/theme.css with the file's full path"
+    assert_includes draft.path_note, "or its path from your app's folder"
+    assert_includes draft.path_note, "~ is not expanded"
+    assert_includes draft.path_note, "app/assets/tailwind/theme/theme.css"
+    assert_includes draft.path_note, "keeps the rest"
     assert_nil draft.import_alternative
     assert_includes published.import_alternative, "in your app's folder"
   end
