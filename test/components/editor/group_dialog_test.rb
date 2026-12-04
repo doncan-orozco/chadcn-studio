@@ -11,6 +11,25 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     assert_includes html, 'id="summary-dark"'
   end
 
+  test "every group row ends in a decorative chevron, so it reads as something that opens" do
+    rows = Themes::Presenter::Group.all(themes(:zinc)).reject { |group| group.key == "brand" }
+
+    rows.each do |group|
+      trigger = Nokogiri::HTML5.fragment(render_dialog(group)).at_css("##{group.trigger_id}")
+      last = trigger.element_children.last
+
+      assert_equal "svg", last.name, group.key
+      assert_includes last["class"].split, "lucide-chevron-right", group.key
+      assert_equal "true", last["aria-hidden"], group.key
+    end
+  end
+
+  test "the open brand group is not a row, so it gets no opening chevron" do
+    html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "brand"))
+
+    assert_nil Nokogiri::HTML5.fragment(html).at_css(".lucide-chevron-right")
+  end
+
   test "read-only groups link to Advanced; brand, radius and advanced do not" do
     html = ->(key) { render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: key)) }
 

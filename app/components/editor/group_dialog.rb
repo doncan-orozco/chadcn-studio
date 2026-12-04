@@ -62,11 +62,13 @@ class Components::Editor::GroupDialog < Components::Base
     end
   end
 
+  # The trailing chevron says the row opens something; the menu button sizes it and it takes the row's color.
   def entry
-    span(class: "grid flex-1 text-left leading-tight") do
+    span(class: "grid min-w-0 flex-1 text-left leading-tight") do
       span(class: "truncate font-medium") { @group.label }
       span(id: @group.summary_id, class: SUBLABEL) { @group.summary }
     end
+    render Chadcn::Icon.new(:chevron_right)
   end
 
   def panel
