@@ -19,6 +19,17 @@ class Components::Editor::ExportDialogTest < ActiveSupport::TestCase
     assert_not_equal dialog_id(blue), dialog_id(slate)
   end
 
+  test "the host hands the dialog's opening focus to editor--export, naming its own dialog" do
+    [ :blue, :slate ].each do |name|
+      html = render_dialog(themes(name))
+      host = html.at_css("##{Components::Editor::ExportDialog.host_id(themes(name).id)}")
+
+      assert_equal "editor--export", host["data-controller"]
+      assert_equal "chadcn--dialog:open-auto-focus->editor--export#focusStart", host["data-action"]
+      assert_equal dialog_id(html), host["data-editor--export-dialog-id-param"]
+    end
+  end
+
   test "the dialog's description names both ways into an app: download and import, or once published import or share by its link" do
     template = render_dialog(themes(:blue)).at_css("template")
 

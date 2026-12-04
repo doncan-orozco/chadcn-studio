@@ -8,6 +8,16 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
 
   def variant_of(html, testid) = html.at_css("[data-testid=#{testid}]")["data-variant"]
 
+  def start_testids(html) = html.css("[data-export-start]").map { |node| node["data-testid"] }
+
+  test "a draft's dialog starts on the CSS download, and on nothing else" do
+    assert_equal [ "download-css" ], start_testids(render_body(themes(:zinc)))
+  end
+
+  test "a published theme's dialog starts on the import command's Copy, never the file command's" do
+    assert_equal [ "import-copy" ], start_testids(render_body(themes(:slate)))
+  end
+
   test "the import command sits on its own row, Copy below it" do
     html = render_body(themes(:slate))
     command = html.at_css("[data-testid=import-command]")

@@ -266,6 +266,61 @@ class ExportsTest < ApplicationSystemTestCase
     assert_selector(:testid, "import-copy") { |button| background_of(button) == primary }
   end
 
+  test "a draft's dialog opens from the editor on the CSS download, so a stray Enter downloads and never publishes" do
+    visit edit_theme_path(themes(:zinc))
+
+    click_on "Export"
+
+    assert_selector :testid, "download-css", focused: true
+    send_keys :enter
+
+    assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
+    assert_selector :testid, "export-draft"
+    assert_no_selector :testid, "import-command"
+    assert_not_predicate themes(:zinc).reload, :published?
+  end
+
+  test "a draft's dialog opens from a home row on the CSS download, so a stray Enter downloads and never publishes" do
+    visit root_path
+
+    find("button[aria-label='Export Zinc']").click
+
+    assert_selector :testid, "download-css", focused: true
+    send_keys :enter
+
+    assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
+    assert_selector :testid, "export-draft"
+    assert_no_selector :testid, "import-command"
+    assert_not_predicate themes(:zinc).reload, :published?
+  end
+
+  test "a published theme's dialog opens on the import command's Copy" do
+    visit edit_theme_path(themes(:slate))
+
+    click_on "Export"
+
+    assert_selector :testid, "import-copy", focused: true
+  end
+
+  test "publishing from inside the dialog reopens it on the import command's Copy" do
+    visit edit_theme_path(themes(:zinc))
+    click_on "Export"
+
+    click_on "Publish and show import command"
+
+    assert_selector :testid, "import-copy", focused: true
+  end
+
+  test "unpublishing from inside the dialog reopens it on the CSS download" do
+    visit edit_theme_path(themes(:slate))
+    click_on "Export"
+
+    find(:testid, "export-unpublish").click
+
+    assert_selector :testid, "export-draft"
+    assert_selector :testid, "download-css", focused: true
+  end
+
   private
 
   # Waits until the button looks like the CSS download's outline sibling, `download-json`.
