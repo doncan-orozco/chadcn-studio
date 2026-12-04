@@ -35,6 +35,13 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     assert_match(/\S/, doc.at_css("#neutral-tint-hint").text)
   end
 
+  test "the tint slider's hint says how the light surfaces respond" do
+    doc = Nokogiri::HTML5.fragment(render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "surfaces")))
+    start = (Themes::Service::Harmony::SURFACE_TINT_START * 100).round
+
+    assert_includes doc.at_css("#neutral-tint-hint").text, "In light mode, the page and cards stay white up to #{start}% and take the color above it."
+  end
+
   test "the inline brand group tells what Save does after the live changes" do
     html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "brand"))
 
