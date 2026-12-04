@@ -235,6 +235,9 @@ class ExportsTest < ApplicationSystemTestCase
   test "in dark mode a draft's used CSS download settles on the dark outline look" do
     visit edit_theme_path(themes(:zinc))
     choose_appearance "dark"
+
+    assert_selector "html.dark"
+
     click_on "Export"
     primary = token_background("bg-primary")
 
