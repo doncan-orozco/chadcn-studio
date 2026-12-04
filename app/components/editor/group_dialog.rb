@@ -16,8 +16,6 @@ class Components::Editor::GroupDialog < Components::Base
                "hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 " \
                "focus-visible:outline-none [&::-webkit-details-marker]:hidden"
   TINT_SPEECH = Components::Editor::SliderField::Speech.new(scale: 100, unit: "%", readout: true)
-  TINT_HINT = "How much of your brand color the backgrounds and borders pick up. In light mode, the page and cards stay white " \
-              "up to #{(::Themes::Service::Harmony::SURFACE_TINT_START * 100).round}% and take the color above it."
   # From `md` up: `w-72` and `left-0` mirror the Groups sidebar column. `top-auto` leaves the fixed panel at its static position
   # in `#editor-panels`, so it starts below the toolbar and the error list however tall they are. The height cap's 18rem reserve
   # only covers the header, a toolbar of at most two rows and the list as capped by `ErrorList`: a third toolbar row pushes the
@@ -104,7 +102,7 @@ class Components::Editor::GroupDialog < Components::Base
   def surfaces
     advanced_link
     render Components::Editor::SliderField.new(id: "neutral-tint", label: "Neutral tint", value: @group.tint, min: 0, max: 1, step: 0.05, live: false, name: "theme[inputs][tint]",
-                                               speak: TINT_SPEECH, ends: [ "Gray", "Brand color" ], hint: TINT_HINT)
+                                               speak: TINT_SPEECH, ends: [ "Gray", "Brand color" ], hint: @group.tint_hint)
     rows_list
     all_values_link
   end

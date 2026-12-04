@@ -99,6 +99,13 @@ class Themes::Presenter::Group < Core::Presenter::Base
   def hue = brand_color.hue
 
   def tint = Float(inputs.to_h.fetch("tint") { Themes::Service::Harmony::DEFAULTS[:tint] })
+
+  # What the tint slider does, naming the percent up to which the light surfaces stay white.
+  def tint_hint
+    "How much of your brand color the backgrounds and borders pick up. In light mode, the page and cards stay white " \
+      "up to #{(Themes::Service::Harmony::SURFACE_TINT_START * 100).round}% and take the color above it."
+  end
+
   def radius_rem = Float(light["radius"].to_s.delete_suffix("rem"), exception: false) || 0.0
 
   # Whether the panel offers a way to Advanced: the groups whose variables are shown as read-only rows.

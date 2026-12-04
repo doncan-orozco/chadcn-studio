@@ -71,6 +71,13 @@ class Themes::Presenter::GroupTest < ActiveSupport::TestCase
     assert_in_delta Themes::Service::Harmony::DEFAULTS[:tint], Themes::Presenter::Group.new(@theme, key: "surfaces").tint
   end
 
+  test "the tint hint names the percent up to which the light page and cards stay white" do
+    start = (Themes::Service::Harmony::SURFACE_TINT_START * 100).round
+
+    assert_equal "How much of your brand color the backgrounds and borders pick up. In light mode, the page and cards stay white up to #{start}% and take the color above it.",
+                 Themes::Presenter::Group.new(@theme, key: "surfaces").tint_hint
+  end
+
   test "advanced fields list the overridable variables of a mode and mark the overridden ones" do
     @theme.inputs = { "primary" => "oklch(0.55 0.2 250)", "overrides" => { "light" => { "ring" => "oklch(0.6 0.1 30)", "chart-1" => "" } } }
     group = Themes::Presenter::Group.new(@theme, key: "advanced")
