@@ -54,7 +54,7 @@ class Components::Editor::GroupDialog < Components::Base
       p(class: "text-xs text-foreground/70", data: { testid: "brand-live-note" }) { "Changes show live; Save keeps them." }
       details(class: "group text-sm") do
         summary(class: DISCLOSURE) do
-          plain "Brand variables (light and dark values)"
+          plain "All brand colors (light and dark)"
           render Chadcn::Icon.new(:chevron_down, class: "size-4 shrink-0 transition-transform group-open:rotate-180")
         end
         rows
@@ -109,7 +109,7 @@ class Components::Editor::GroupDialog < Components::Base
 
   def radius
     render Components::Editor::SliderField.new(id: "radius", label: "Corner radius", value: @group.radius_rem, min: 0, max: 1.5, step: 0.05, channel: "radius", unit: "rem")
-    rows
+    all_values_link
   end
 
   def rows
