@@ -48,9 +48,12 @@ class EditorSlidersTest < ApplicationSystemTestCase
     find(:testid, "neutral-tint").find("[role=slider]").execute_script("this.focus()")
     page.driver.browser.keyboard.type(:Right)
 
-    assert_selector "[data-testid=neutral-tint-value]", exact_text: "45%"
-    assert_selector :testid, "preview-root", style: /--background: oklch\(0\.99\d 0\.00[1-9]/
-    assert_equal [ preview_surfaces["--background"] ], preview_surfaces.values.uniq
+    assert_selector :testid, "neutral-tint-value", exact_text: "45%"
+    # The style arrives after a derivation round trip, which outlasts the default wait on a loaded machine.
+    assert_selector :testid, "preview-root", style: /--background: oklch\(0\.99\d 0\.00[1-9]/, wait: 10
+    surfaces = preview_surfaces
+
+    assert_equal [ surfaces["--background"] ], surfaces.values.uniq
   end
 
   test "the Surfaces popover holds its slider and its values inside its box" do

@@ -5,6 +5,7 @@ class Themes::Service::HarmonyTest < ActiveSupport::TestCase
 
   BLUE = { primary: "oklch(0.55 0.2 250)", tint: 0.5 }.freeze
   LIGHT_SURFACES = %w[background card popover].freeze
+  TINTED_STEPS = (9..20).map { |step| step * 0.05 }.freeze
 
   test "the worked example of derivation.md reproduces" do
     palette = Themes::Service::Harmony.call(BLUE)
@@ -107,13 +108,15 @@ class Themes::Service::HarmonyTest < ActiveSupport::TestCase
     assert_equal [ "oklch(0.985 0.025 250)" ], light_surfaces(1)
   end
 
-  test "the surface tint grows with every slider step and keeps every text pair readable" do
-    tints = (9..20).map { |step| step * 0.05 }
-    chromas = tints.map { |tint| Themes::Oklch.parse(light_surfaces(tint).first).chroma }
+  test "the surface tint grows with every slider step" do
+    chromas = TINTED_STEPS.map { |tint| Themes::Oklch.parse(light_surfaces(tint).first).chroma }
 
-    assert_equal chromas.sort, chromas
     assert_operator chromas.first, :>, 0
-    [ 250, 30, 140 ].product(tints).each do |hue, tint|
+    chromas.each_cons(2) { |lower, higher| assert_operator higher, :>, lower }
+  end
+
+  test "every tinted slider step keeps every text pair readable" do
+    [ 250, 30, 140 ].product(TINTED_STEPS).each do |hue, tint|
       palette = Themes::Service::Harmony.call(primary: "oklch(0.55 0.2 #{hue})", tint: tint)
 
       assert_empty Chadcn::Theme.validate(palette, strict: true)[:errors], "hue #{hue} tint #{tint}"
