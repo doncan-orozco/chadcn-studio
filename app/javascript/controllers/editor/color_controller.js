@@ -22,6 +22,7 @@ export default class extends Controller {
   // A server render shows a color the server already has, so Enter on it changes nothing. Markup a color was sent from
   // (`sent`, kept by a Turbo snapshot) does not prove its derivation arrived, so that controller starts empty.
   connect() {
+    this.leaving = false
     this.announced = this.sentValue ? null : this.hexTarget.defaultValue
   }
 
@@ -68,11 +69,17 @@ export default class extends Controller {
     if (!success) this.announced = null
   }
 
+  // `turbo:before-cache`: the page is about to be replaced. Taking the focused Hex field away with it fires its `change`
+  // after Turbo has aborted the derivation in flight (`settle`), so nothing is sent from here on.
+  leave() {
+    this.leaving = true
+  }
+
   // The color applied last is shown from the DOM (the Hex field's default, the primary value), so a Turbo-restored
   // controller reads it back (stimulus R8). What was already sent is this instance's memory only: a restored controller
   // starts empty (see connect), so Enter or blur can apply the shown color again if its derivation never arrived (stimulus R3).
   #announce(hex) {
-    if (hex === this.announced) return
+    if (this.leaving || hex === this.announced) return
     this.announced = hex
     this.sentValue = true
     this.hexTarget.defaultValue = hex
