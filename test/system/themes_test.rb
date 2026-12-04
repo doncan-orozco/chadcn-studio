@@ -125,6 +125,27 @@ class ThemesTest < ApplicationSystemTestCase
     assert_not_includes evaluate_script("getComputedStyle(#{row}.querySelector('[data-link-name]')).textDecorationLine"), "underline"
   end
 
+  test "a home row's Delete is a quiet dialog trigger that names the theme and shows its focus ring to the keyboard" do
+    visit root_path
+    trigger = within("ul[aria-label='Your themes']") { find("button[aria-label='Delete Zinc']") }
+
+    assert_equal "ghost", trigger["data-variant"]
+    assert_equal "0px", trigger.evaluate_script("getComputedStyle(this).borderTopWidth")
+    assert_equal "dialog", trigger["aria-haspopup"]
+    assert_nil trigger["aria-controls"]
+    assert_equal "none", trigger.evaluate_script("getComputedStyle(this).boxShadow")
+    execute_script("arguments[0].focus()", trigger)
+    page.driver.browser.keyboard.type([ :Shift, :Tab ])
+    page.driver.browser.keyboard.type(:Tab)
+
+    assert trigger.evaluate_script("this.matches(':focus-visible')"), "Tab did not reach the row's Delete"
+    trigger.assert_matches_style("box-shadow" => /0px 0px 0px 3px/)
+    page.driver.browser.keyboard.type(:Enter)
+    dialog = find("[role=alertdialog]")
+
+    assert_equal dialog["id"], trigger["aria-controls"]
+  end
+
   test "a theme is deleted from its home row after the confirmation, without opening the editor" do
     zinc = themes(:zinc)
     visit root_path

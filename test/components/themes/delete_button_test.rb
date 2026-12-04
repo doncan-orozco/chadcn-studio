@@ -18,6 +18,39 @@ class Components::Themes::DeleteButtonTest < ActiveSupport::TestCase
     assert_includes button["class"].split, "text-destructive"
   end
 
+  test "a caller's aria reaches the trigger without dropping its accessible name" do
+    button = render_button(aria: { describedby: "x" }).at_css("[data-slot=alert-dialog-trigger]")
+
+    assert_equal "Delete Zinc", button["aria-label"]
+    assert_equal "x", button["aria-describedby"]
+  end
+
+  test "the default trigger keeps the outline look in the destructive color" do
+    button = render_button.at_css("button[aria-label='Delete Zinc']")
+
+    assert_equal "outline", button["data-variant"]
+    assert_includes button["class"].split, "border-destructive/50"
+  end
+
+  test "a ghost trigger has the destructive text and no destructive border" do
+    button = render_button(variant: "ghost", size: "sm").at_css("button[aria-label='Delete Zinc']")
+
+    assert_equal "ghost", button["data-variant"]
+    assert_includes button["class"].split, "text-destructive"
+    assert_includes button["class"].split, "hover:bg-destructive/10"
+    assert_empty button["class"].split & %w[border border-destructive/50 dark:border-destructive/50]
+  end
+
+  test "a ghost trigger keeps the destructive confirm in the dialog" do
+    confirm = render_button(variant: "ghost").at_css("[data-testid=confirm-delete]")
+
+    assert_equal "destructive", confirm["data-variant"]
+  end
+
+  test "an unknown variant is refused" do
+    assert_raises(KeyError) { render_button(variant: "link") }
+  end
+
   test "the form is hidden so it adds no flex item beside the trigger" do
     assert render_button(label: "Delete Zinc").at_css("form[hidden]")
   end

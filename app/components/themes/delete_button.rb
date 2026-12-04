@@ -3,16 +3,25 @@
 class Components::Themes::DeleteButton < Components::Base
   include Phlex::Rails::Helpers::FormAuthenticityToken
 
-  # Outline look in the destructive color; the dark: classes beat the outline variant's dark:border-input.
-  DESTRUCTIVE_OUTLINE = "text-destructive hover:text-destructive border-destructive/50 dark:border-destructive/50 hover:bg-destructive/10 dark:hover:bg-destructive/20"
+  # Destructive text and hover tint; each one beats the button variant's own hover color, in light and dark.
+  DESTRUCTIVE_TEXT = "text-destructive hover:text-destructive hover:bg-destructive/10 dark:hover:bg-destructive/20"
+
+  # Trigger variant => its destructive classes. Outline adds the border (dark: beats the variant's dark:border-input); ghost has none.
+  VARIANT_CLASSES = {
+    "outline" => "#{DESTRUCTIVE_TEXT} border-destructive/50 dark:border-destructive/50",
+    "ghost" => DESTRUCTIVE_TEXT
+  }.freeze
 
   VARIABLE_COUNT = (Chadcn::Theme::REQUIRED + Chadcn::Theme::ROOT_ONLY).size
 
   # label names the theme ("Delete Sunset"): it is the trigger's accessible name, the dialog title and the confirm.
-  def initialize(theme_id:, label:, size: "default", **attrs)
+  # variant is the trigger's weight, "outline" or "ghost" (KeyError otherwise); the dialog's confirm is destructive in both.
+  def initialize(theme_id:, label:, size: "default", variant: "outline", **attrs)
     @theme_id = theme_id
     @label = label
     @size = size
+    @variant = variant.to_s
+    @variant_classes = VARIANT_CLASSES.fetch(@variant)
     @attrs = attrs
   end
 
@@ -34,7 +43,7 @@ class Components::Themes::DeleteButton < Components::Base
 
   def dialog_id = "delete-theme-#{@theme_id}-dialog"
 
-  def trigger_button = Chadcn::Button.new(variant: "outline", size: @size, aria: { label: @label }, **button_attrs)
+  def trigger_button = Chadcn::Button.new(variant: @variant, size: @size, **button_attrs)
 
   # The confirm lives in the portaled content, outside the form, so it submits it by id. It is a plain submit button, not
   # AlertDialog::Action: Action closes (and may unmount) the content inside the click, before the browser submits. The
@@ -50,6 +59,8 @@ class Components::Themes::DeleteButton < Components::Base
     end
   end
 
-  # Every attribute the caller passes reaches the button; the destructive look is prepended to its class.
-  def button_attrs = @attrs.merge(class: [ DESTRUCTIVE_OUTLINE, @attrs[:class] ].compact.join(" "))
+  # Every attribute the caller passes reaches the button; the destructive look is prepended to its class and the label is set last in its aria.
+  def button_attrs
+    @attrs.merge(class: [ @variant_classes, @attrs[:class] ].compact.join(" "), aria: { **@attrs[:aria], label: @label })
+  end
 end
