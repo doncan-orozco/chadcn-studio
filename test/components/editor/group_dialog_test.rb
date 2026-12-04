@@ -41,7 +41,7 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     assert_includes html, "Changes show live; Save keeps them."
   end
 
-  test "the brand variables summary looks like a disclosure: bordered row, turning chevron, focus ring, closed by default" do
+  test "the All brand colors summary looks like a disclosure: bordered row, turning chevron, focus ring, closed by default" do
     html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "brand"))
     summary = Nokogiri::HTML.fragment(html).at_css("summary")
 
@@ -50,10 +50,10 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     assert_nil Nokogiri::HTML.fragment(html).at_css("details")["open"]
   end
 
-  test "the brand variables summary says what it holds, in readable text" do
+  test "the All brand colors summary says what it holds, in readable text" do
     html = render_dialog(Themes::Presenter::Group.new(themes(:zinc), key: "brand"))
 
-    assert_match(%r{<summary class="[^"]*">All brand colors \(light and dark\)<svg}, html)
+    assert_equal "All brand colors (light and dark)", Nokogiri::HTML5.fragment(html).at_css("summary").text.strip
     assert_not_includes html, "Brand variables"
   end
 
@@ -67,6 +67,14 @@ class Components::Editor::GroupDialogTest < ActiveSupport::TestCase
     assert panel.at_css("[data-testid=all-values-link]")
     assert_nil panel.at_css("[data-testid=variable-rows]")
     assert_nil panel.at_css("#rows-radius")
+  end
+
+  test "a group's dialog renders the rows stream target exactly when the group lists rows" do
+    Themes::Presenter::Group.all(themes(:zinc)).each do |group|
+      html = render_dialog(group)
+
+      assert_equal group.lists_rows?, html.include?(%(id="#{group.rows_id}")), group.key
+    end
   end
 
   test "the Advanced entry carries the trigger id the links name" do

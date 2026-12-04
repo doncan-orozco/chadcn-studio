@@ -47,6 +47,8 @@ class Components::Editor::VariableRowsTest < ActiveSupport::TestCase
 
     assert_equal "0.625rem", page.find("[data-value=light]").text
     assert_equal "Same as light", page.find("[data-value=dark]").text
+    assert_equal "Light --primary", page.find("[data-value=light]")[:title]
+    assert_equal "Dark --primary", page.find("[data-value=dark]")[:title]
   end
 
   private

@@ -6,9 +6,6 @@
 class Components::Editor::Derived < Components::Base
   register_element :turbo_stream
 
-  # The panels with no variable list: Radius is its slider, Advanced swaps its own fields.
-  WITHOUT_ROWS = %w[radius advanced].freeze
-
   def initialize(editor, controls: false)
     @editor = editor
     @controls = controls
@@ -36,7 +33,7 @@ class Components::Editor::Derived < Components::Base
 
   def group_streams(group)
     replace(group.summary_id) { plain group.summary }
-    replace(group.rows_id) { render Components::Editor::VariableRows.new(rows: group.rows) } unless group.variables.empty? || WITHOUT_ROWS.include?(group.key)
+    replace(group.rows_id) { render Components::Editor::VariableRows.new(rows: group.rows) } if group.lists_rows?
     advanced_streams(group) if group.key == "advanced"
   end
 
