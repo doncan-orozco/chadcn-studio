@@ -41,6 +41,7 @@ class EditorSlidersTest < ApplicationSystemTestCase
 
   test "one step up from the default tint colors the preview's page and cards" do
     white = %w[--background --card].index_with { "oklch(1 0 0)" }
+
     assert_equal white, preview_surfaces
 
     find(:testid, "group-surfaces").click
