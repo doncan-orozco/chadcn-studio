@@ -89,6 +89,17 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_equal "outline", variant_of(html, "download-json")
   end
 
+  test "a draft's CSS download carries every utility of the outline variant, applied once the file's command shows" do
+    classes = render_body(themes(:zinc)).at_css("[data-testid=download-css]")["class"].split
+    shown = "group-has-[[data-download-next]:not([hidden])]/downloads:"
+
+    Chadcn::Button::VARIANTS.fetch("outline").split.each do |utility|
+      dark = utility[/\Adark:/]
+
+      assert_includes classes, "#{dark}#{shown}#{utility.delete_prefix(dark.to_s)}"
+    end
+  end
+
   test "on a published theme the import command's Copy is the filled button and both downloads are outline" do
     html = render_body(themes(:slate))
 
