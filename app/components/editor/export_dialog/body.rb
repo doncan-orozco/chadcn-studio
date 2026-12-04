@@ -8,6 +8,18 @@ class Components::Editor::ExportDialog::Body < Components::Base
   ORIGIN = "export_dialog"
   # The publish form says which trigger its dialog came from (`trigger=row`), so the response rebuilds that very trigger.
   TRIGGER_ROW = "row"
+  # Once a download shows the file's command, that Copy takes the fill and a draft's CSS download gives it up: a copy of
+  # `Chadcn::Button::VARIANTS["outline"]` behind the downloads group (Tailwind needs the literal classes).
+  YIELDED = "group-has-[[data-download-next]:not([hidden])]/downloads:border " \
+            "group-has-[[data-download-next]:not([hidden])]/downloads:bg-background " \
+            "group-has-[[data-download-next]:not([hidden])]/downloads:text-foreground " \
+            "group-has-[[data-download-next]:not([hidden])]/downloads:shadow-xs " \
+            "group-has-[[data-download-next]:not([hidden])]/downloads:hover:bg-accent " \
+            "group-has-[[data-download-next]:not([hidden])]/downloads:hover:text-accent-foreground " \
+            "dark:group-has-[[data-download-next]:not([hidden])]/downloads:border-input " \
+            "dark:group-has-[[data-download-next]:not([hidden])]/downloads:bg-input/30 " \
+            "dark:group-has-[[data-download-next]:not([hidden])]/downloads:hover:bg-input/50"
+  private_constant :YIELDED
 
   def initialize(presenter:, compact: false)
     @presenter = presenter
@@ -28,12 +40,12 @@ class Components::Editor::ExportDialog::Body < Components::Base
   def draft_offer
     publication_form(class: "grid gap-3", data: { testid: "export-draft" }) do
       p(class: "text-sm text-muted-foreground") { "This theme is not published yet. Publishing makes it readable by anyone with its link and shows the command that imports it; you can unpublish it at any time." }
-      render Chadcn::Button.new(type: "submit", data: { testid: "export-publish" }) { "Publish and show import command" }
+      render Chadcn::Button.new(type: "submit", variant: "outline", data: { testid: "export-publish" }) { "Publish and show import command" }
     end
   end
 
   def downloads
-    div(class: "grid gap-2") do
+    div(class: "group/downloads grid gap-2") do
       div(class: "flex gap-2") { download_buttons }
       span(class: "text-sm text-muted-foreground", role: "status", data: { testid: "download-css-status", editor__export_target: "downloadStatus" })
       next_steps
@@ -43,7 +55,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
   # Hidden until a download starts (the controller shows it), and gone again when the dialog closes: the command for the downloaded
   # file, which path to replace in it, and the published import command as the alternative when the theme has one.
   def next_steps
-    div(class: "grid gap-1 text-sm text-muted-foreground", hidden: true, data: { testid: "download-next", editor__export_target: "afterDownload" }) do
+    div(class: "grid gap-1 text-sm text-muted-foreground", hidden: true, data: { download_next: true, testid: "download-next", editor__export_target: "afterDownload" }) do
       p { @presenter.css.run_lead }
       file_command
       p { @presenter.css.path_note }
@@ -55,7 +67,8 @@ class Components::Editor::ExportDialog::Body < Components::Base
   def file_command
     div(class: "grid gap-1 text-foreground", role: "group", aria: { label: "Import command for the downloaded file" },
         data: { controller: "editor--export", editor__export_copied_label_value: "Copied" }) do
-      command_block(@presenter.css.file_import_command, testid: "file-command", copy_testid: "file-command-copy", copy_label: "Copy command")
+      command_block(@presenter.css.file_import_command, testid: "file-command", copy_testid: "file-command-copy", copy_label: "Copy command",
+        copy_variant: (@presenter.published? ? "outline" : "default"))
     end
   end
 
@@ -81,24 +94,24 @@ class Components::Editor::ExportDialog::Body < Components::Base
   end
 
   def download_buttons
-    # One filled button per state: Publish on a draft (the way to the import command), the CSS download once published.
-    render Chadcn::Button.new(as_child: :a, href: @presenter.css.download_path, download: @presenter.css.filename, variant: (@presenter.published? ? "default" : "outline"), data: { testid: "download-css", action: "editor--export#downloaded" }) { @presenter.css.download_label }
+    # One filled button, on the current step: a draft's CSS download (until it is used); once published, the import command's Copy.
+    render Chadcn::Button.new(as_child: :a, href: @presenter.css.download_path, download: @presenter.css.filename, variant: (@presenter.published? ? "outline" : "default"), class: (YIELDED unless @presenter.published?), data: { testid: "download-css", action: "editor--export#downloaded" }) { @presenter.css.download_label }
     render Chadcn::Button.new(as_child: :a, href: @presenter.json.download_path, download: @presenter.json.filename, variant: "outline", data: { testid: "download-json" }) { "Download JSON" }
   end
 
   def import_command
     div(class: "grid gap-1", role: "group", aria: { labelledby: "import-command-label" }) do
       p(id: "import-command-label", class: "text-sm font-medium leading-none") { "Import into a chadcn app" }
-      command_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy")
+      command_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy", copy_variant: "default")
     end
   end
 
   # A command to paste in a terminal, its Copy button below, and the line that announces the copy; the caller provides the
   # `editor--export` scope.
-  def command_block(command, testid:, copy_testid:, copy_label:)
+  def command_block(command, testid:, copy_testid:, copy_label:, copy_variant:)
     code(class: "block w-full break-words rounded-md border bg-muted px-3 py-2 font-mono text-xs", data: { testid:, editor__export_target: "source" }) { with_wrap_points(command) }
     div(class: "flex justify-end") do
-      render Chadcn::Button.new(type: "button", variant: "outline", data: { testid: copy_testid, editor__export_target: "button", action: "editor--export#copy" }) { copy_label }
+      render Chadcn::Button.new(type: "button", variant: copy_variant, data: { testid: copy_testid, editor__export_target: "button", action: "editor--export#copy" }) { copy_label }
     end
     span(class: "sr-only", role: "status", data: { testid: "#{copy_testid}-status", editor__export_target: "status" })
   end
