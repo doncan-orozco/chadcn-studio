@@ -24,7 +24,7 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_selector :testid, "download-css"
     assert_selector :testid, "download-json"
-    assert_match(%r{\Abin/rails theme:import\[http://.+/t/zinc\.css\]\z}, find(:testid, "import-command").text)
+    assert_match(%r{\Abin/rails "theme:import\[http://.+/t/zinc\.css\]"\z}, find(:testid, "import-command").text)
   end
 
   test "a published theme unpublishes from inside the dialog and the dialog stays open on its draft body" do
@@ -70,7 +70,7 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_selector :testid, "export-panel"
     assert_selector :testid, "download-css"
-    assert_match(%r{\Abin/rails theme:import\[http://.+/t/zinc\.css\]\z}, find(:testid, "import-command").text)
+    assert_match(%r{\Abin/rails "theme:import\[http://.+/t/zinc\.css\]"\z}, find(:testid, "import-command").text)
     assert_predicate themes(:zinc).reload, :published?
     assert_selector :testid, "publication-state", text: "Published"
     assert_selector :testid, "publication-link", text: %r{/t/zinc\.css}
@@ -91,7 +91,7 @@ class ExportsTest < ApplicationSystemTestCase
     click_on "Export"
     command = find(:testid, "import-command")
 
-    assert_match(%r{\Abin/rails theme:import\[http://.+/t/slate\.css\]\z}, command.text)
+    assert_match(%r{\Abin/rails "theme:import\[http://.+/t/slate\.css\]"\z}, command.text)
     assert_operator command.native.property("scrollWidth"), :<=, command.native.property("clientWidth")
     click_on "Copy"
 
@@ -174,5 +174,20 @@ class ExportsTest < ApplicationSystemTestCase
     assert_selector "button[aria-label='Export Zinc']", count: 1
     assert_match(%r{/t/zinc\.css\]\z}, find(:testid, "import-command").text)
     assert_predicate themes(:zinc).reload, :published?
+  end
+
+  test "a draft's download shows the file's command with a Copy of its own" do
+    visit edit_theme_path(themes(:zinc))
+
+    click_on "Export"
+    assert_no_selector :testid, "file-command"
+    find(:testid, "download-css").click
+
+    assert_selector :testid, "file-command", text: %(bin/rails "theme:import[path/to/theme.css]")
+    click_on "Copy command"
+
+    assert_selector :testid, "file-command-copy", text: "Copied"
+    assert_selector :testid, "file-command-copy-status", text: "Copied", visible: :all
+    assert_selector :testid, "file-command-copy", text: "Copy command", exact_text: true, wait: 5
   end
 end

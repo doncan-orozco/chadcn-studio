@@ -16,6 +16,6 @@ class Exports::Presenter::SharingTest < ActiveSupport::TestCase
     assert_equal "/themes/#{themes(:slate).id}/publication", presenter.publication_path
     assert_equal "/t/slate.css", presenter.css.path
     assert_equal "/t/slate.json", presenter.json.path
-    assert_equal "bin/rails theme:import[https://studio.test/t/slate.css]", presenter.css.import_command
+    assert_equal %(bin/rails "theme:import[https://studio.test/t/slate.css]"), presenter.css.import_command
   end
 end
