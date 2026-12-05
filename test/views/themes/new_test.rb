@@ -7,6 +7,7 @@ class Views::Themes::NewTest < ActiveSupport::TestCase
 
     assert_equal "setup-note", note["data-testid"]
     assert_includes note.text, "not set up in this studio"
+    assert_includes note.text, "Set ANTHROPIC_API_KEY and restart the studio"
     assert_equal "Name and brand color", page.at_css("[data-slot=card-title]").text.strip
     assert_nil page.at_css("#describe, #generation-prompt, [data-testid=generate]")
   end
