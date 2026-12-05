@@ -17,10 +17,12 @@ class Components::Editor::ExportDialog < Components::Base
   def self.host_id(theme_id) = "export-dialog-host-#{theme_id}"
 
   # compact: the small outline trigger of a theme row, named after the theme it exports ("Export Sunset").
-  def initialize(presenter:, open: false, compact: false)
+  # unpublished: the dialog comes back right after Unpublish, and its body says that sharing stopped.
+  def initialize(presenter:, open: false, compact: false, unpublished: false)
     @presenter = presenter
     @open = open
     @compact = compact
+    @unpublished = unpublished
   end
 
   def view_template
@@ -42,7 +44,7 @@ class Components::Editor::ExportDialog < Components::Base
       render Chadcn::Dialog::Portal.new do
         render Chadcn::Dialog::Content.new(close_class: Components::Editor::HitArea::CLOSE, data: { testid: "export-panel" }) do
           heading
-          render Body.new(presenter: @presenter, compact: @compact)
+          render Body.new(presenter: @presenter, compact: @compact, unpublished: @unpublished)
         end
       end
     end
