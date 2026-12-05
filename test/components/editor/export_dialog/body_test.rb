@@ -169,4 +169,33 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_nil scope.at_css("[data-testid=import-command]")
     assert_nil scope.at_css("[data-testid=download-css]")
   end
+
+  def render_stopped(theme)
+    sharing = Exports::Presenter::Sharing.new(theme, base_url: "https://studio.test")
+    Nokogiri::HTML.fragment(ApplicationController.render(Components::Editor::ExportDialog::Body.new(presenter: sharing, unpublished: true), layout: false))
+  end
+
+  test "just after unpublishing, a status line says sharing stopped in place of the first-time wording" do
+    draft = render_stopped(themes(:zinc)).at_css("[data-testid=export-draft]")
+    line = draft.at_css("[data-testid=export-stopped][role=status]")
+
+    assert_equal "Zinc is no longer shared. Its public link has stopped working.", line.text
+    assert_no_match(/not published yet/, draft.text)
+    assert draft.at_css("[data-testid=export-publish]")
+  end
+
+  test "just after unpublishing, the CSS download the dialog starts on is described by that line" do
+    html = render_stopped(themes(:zinc))
+    line = html.at_css("[data-testid=export-stopped]")
+
+    assert_predicate line["id"], :present?
+    assert_equal line["id"], html.at_css("[data-testid=download-css]")["aria-describedby"]
+  end
+
+  test "a draft that was not just unpublished keeps the first-time wording and no status line" do
+    html = render_body(themes(:zinc))
+
+    assert_nil html.at_css("[data-testid=export-stopped]")
+    assert_nil html.at_css("[data-testid=download-css]")["aria-describedby"]
+  end
 end

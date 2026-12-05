@@ -177,7 +177,7 @@ class ExportsTest < ApplicationSystemTestCase
     find("button[aria-label='Export Zinc']").click
     find(:testid, "export-unpublish").click
 
-    assert_selector :testid, "export-draft"
+    assert_selector :testid, "export-stopped", text: "Zinc is no longer shared. Its public link has stopped working."
     send_keys :escape
 
     within(row) { assert_no_selector :testid, "row-published" }
