@@ -4,6 +4,9 @@
 class Generations::Presenter::Status < Core::Presenter::Base
   PROMPT_LIMIT = 2000
 
+  SETUP_SUMMARY = "Describing a theme is not set up in this studio."
+  private_constant :SETUP_SUMMARY
+
   MESSAGES = {
     "refused" => "Claude declined this prompt. Try describing the theme differently.",
     "unavailable" => "Generation is unavailable right now. Try again in a moment.",
@@ -12,7 +15,7 @@ class Generations::Presenter::Status < Core::Presenter::Base
     "busy" => "A theme is already being generated. Wait for it to finish.",
     "throttled" => "Too many generations in a short time. Try again in a minute.",
     "capped" => "The studio has reached its hourly generation limit, try again later.",
-    "not_configured" => "Describing a theme is not set up in this studio. Set ANTHROPIC_API_KEY and restart the studio to let Claude pick the colors from your words.",
+    "not_configured" => "#{SETUP_SUMMARY} Set ANTHROPIC_API_KEY and restart the studio to let Claude pick the colors from your words.",
     "prompt" => "Describe the theme in 1 to #{PROMPT_LIMIT} characters."
   }.freeze
   private_constant :MESSAGES
@@ -23,6 +26,9 @@ class Generations::Presenter::Status < Core::Presenter::Base
 
   # The note a page shows in place of the way to describe when the studio has no API key.
   def self.setup_note = MESSAGES.fetch("not_configured")
+
+  # The first sentence of that note alone, for a page that only says it and leaves the operator step to the others.
+  def self.setup_summary = SETUP_SUMMARY
 
   # `failure` is a code for a generation that never started (a prompt that was refused by the form).
   def initialize(generation, failure: nil)
