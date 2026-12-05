@@ -50,6 +50,14 @@ class Exports::Presenter::CssTest < ActiveSupport::TestCase
     assert_includes published.import_alternative, "in your app's folder"
   end
 
+  test "it names the public link and its Copy apart from the import command's" do
+    export = Exports::Presenter::Css.new(themes(:slate), base_url: BASE)
+
+    assert_equal URL, export.url
+    assert_equal "Public link", export.link_label
+    assert_equal "Copy link", export.copy_link_label
+  end
+
   test "its download path is the public URL once published and the draft export before" do
     published = Exports::Presenter::Css.new(themes(:slate), base_url: BASE)
     draft = Exports::Presenter::Css.new(themes(:zinc), base_url: BASE)

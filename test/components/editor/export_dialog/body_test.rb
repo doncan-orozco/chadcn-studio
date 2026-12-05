@@ -170,6 +170,53 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_nil scope.at_css("[data-testid=download-css]")
   end
 
+  test "a published theme shows its public link on its own, labelled and above the import command" do
+    html = render_body(themes(:slate))
+    link = html.at_css("[data-testid=public-link]")
+    group = link.ancestors.find { |node| node["role"] == "group" }
+    order = html.css("[data-testid=public-link], [data-testid=import-command]").map { |node| node["data-testid"] }
+
+    assert_equal "https://studio.test/t/slate.css", link.text
+    assert_equal "Public link", html.at_css("##{group["aria-labelledby"]}").text
+    assert_equal [ "public-link", "import-command" ], order
+  end
+
+  test "the public link has its own outline Copy, named apart from the command's, and never takes the dialog's start" do
+    html = render_body(themes(:slate))
+    copy = html.at_css("[data-testid=public-link-copy]")
+
+    assert_equal "Copy link", copy.text.strip
+    assert_equal "outline", variant_of(html, "public-link-copy")
+    assert_equal "default", variant_of(html, "import-copy")
+    assert_not copy.key?("data-export-start")
+    assert html.at_css("[data-testid=public-link-copy-status][role=status]")
+  end
+
+  test "the public link copies within its own scope, never a command" do
+    html = render_body(themes(:slate))
+    scope = html.at_css("[data-testid=public-link]").ancestors.find { |node| node["data-controller"] == "editor--export" }
+
+    assert_equal "source", html.at_css("[data-testid=public-link]")["data-editor--export-target"]
+    assert_equal "Copied", scope["data-editor--export-copied-label-value"]
+    assert_nil scope.at_css("[data-testid=import-command]")
+    assert_nil scope.at_css("[data-testid=file-command]")
+  end
+
+  test "each theme's labels carry its own id, since several dialogs live on one page" do
+    theme = themes(:slate)
+    ids = render_body(theme).css("[role=group][aria-labelledby]").map { |node| node["aria-labelledby"] }
+
+    assert_equal 2, ids.uniq.size
+    ids.each { |id| assert_includes id.split("-"), theme.id.to_s }
+  end
+
+  test "a draft theme shows no public link" do
+    html = render_body(themes(:zinc))
+
+    assert_nil html.at_css("[data-testid=public-link]")
+    assert_nil html.at_css("[data-testid=public-link-copy]")
+  end
+
   def render_stopped(theme)
     sharing = Exports::Presenter::Sharing.new(theme, base_url: "https://studio.test")
     Nokogiri::HTML.fragment(ApplicationController.render(Components::Editor::ExportDialog::Body.new(presenter: sharing, unpublished: true), layout: false))
