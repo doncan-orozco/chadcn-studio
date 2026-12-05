@@ -110,7 +110,9 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_selector :testid, "public-link-copy", text: "Copied"
     assert_selector :testid, "public-link-copy-status", text: "Copied", visible: :all
-    assert_selector :testid, "import-copy", text: "Copy", exact_text: true
+    # Read once: a retrying wait would outlast the controller's 2 s reset and hide a wrong confirmation of the command.
+    assert_selector :testid, "import-copy", text: "Copy", exact_text: true, wait: 0
+    assert_selector :testid, "import-copy-status", text: "", exact_text: true, visible: :all, wait: 0
     assert_selector :testid, "public-link-copy", text: "Copy link", exact_text: true, wait: 5
   end
 

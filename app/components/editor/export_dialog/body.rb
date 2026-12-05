@@ -131,7 +131,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
 
   def import_command
     labelled_group("Import into a chadcn app", name: "import-command") do
-      copy_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy", copy_variant: "default", start: true)
+      copy_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy", copy_variant: "default", starts_dialog: true)
     end
   end
 
@@ -146,10 +146,10 @@ class Components::Editor::ExportDialog::Body < Components::Base
 
   # A text to copy (a terminal command or a URL), its Copy button below, and the line that announces the copy; the caller provides
   # the `editor--export` scope.
-  def copy_block(text, testid:, copy_testid:, copy_label:, copy_variant:, start: nil)
+  def copy_block(text, testid:, copy_testid:, copy_label:, copy_variant:, starts_dialog: false)
     code(class: "block w-full break-words rounded-md border bg-muted px-3 py-2 font-mono text-xs", data: { testid:, editor__export_target: "source" }) { with_wrap_points(text) }
     div(class: "flex justify-end") do
-      render Chadcn::Button.new(type: "button", variant: copy_variant, data: { testid: copy_testid, editor__export_target: "button", action: "editor--export#copy", export_start: start }) { copy_label }
+      render Chadcn::Button.new(type: "button", variant: copy_variant, data: { testid: copy_testid, editor__export_target: "button", action: "editor--export#copy", export_start: (true if starts_dialog) }) { copy_label }
     end
     span(class: "sr-only", role: "status", data: { testid: "#{copy_testid}-status", editor__export_target: "status" })
   end
