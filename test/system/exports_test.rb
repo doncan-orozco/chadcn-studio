@@ -161,6 +161,28 @@ class ExportsTest < ApplicationSystemTestCase
     assert_match(%r{/t/slate\.css\]"\z}, find(:testid, "import-command").text)
   end
 
+  test "home's row follows publishing and unpublishing in its dialog" do
+    visit root_path
+    row = "##{Components::Themes::Row.dom_id(themes(:zinc).id)}"
+
+    within(row) { assert_no_selector :testid, "row-published" }
+    find("button[aria-label='Export Zinc']").click
+    click_on "Publish and show import command"
+
+    assert_selector :testid, "dialog-published"
+    send_keys :escape
+
+    assert_no_selector :testid, "export-panel"
+    within(row) { assert_selector :testid, "row-published", text: "Published" }
+    find("button[aria-label='Export Zinc']").click
+    find(:testid, "export-unpublish").click
+
+    assert_selector :testid, "export-draft"
+    send_keys :escape
+
+    within(row) { assert_no_selector :testid, "row-published" }
+  end
+
   test "the themes list exports from a card, and a draft publishes from the card's dialog" do
     visit themes_path
 

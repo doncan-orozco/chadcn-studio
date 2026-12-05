@@ -111,4 +111,41 @@ class Themes::PublicationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "turbo-stream[target=?] button[data-testid=export]:not([aria-label])", Components::Editor::ExportDialog.host_id(themes(:zinc).id)
   end
+
+  test "publishing from a row's dialog swaps the row, now with its Published badge" do
+    post theme_publication_path(themes(:zinc)), params: { from: "export_dialog", trigger: "row" }, as: :turbo_stream
+
+    assert_select "turbo-stream[action=replace][target=?]", Components::Themes::Row.dom_id(themes(:zinc).id) do
+      assert_select "a[href=?] [data-testid=row-published]", edit_theme_path(themes(:zinc)), text: "Published"
+    end
+  end
+
+  test "unpublishing from a row's dialog swaps the row, without a badge" do
+    delete theme_publication_path(themes(:slate)), params: { from: "export_dialog", trigger: "row" }, as: :turbo_stream
+
+    assert_select "turbo-stream[action=replace][target=?]", Components::Themes::Row.dom_id(themes(:slate).id) do
+      assert_select "a[href=?]", edit_theme_path(themes(:slate))
+      assert_select "[data-testid=row-published]", count: 0
+    end
+  end
+
+  test "the swapped row of a theme not opened since it was made still opts out of prefetch" do
+    GenerateThemeJob.client = FakeGenerationClient.new
+    post generations_path, params: { generation: { prompt: "warm sunset" } }
+    theme = Theme.find_by!(name: "warm sunset")
+
+    post theme_publication_path(theme), params: { from: "export_dialog", trigger: "row" }, as: :turbo_stream
+
+    assert_select "turbo-stream[target=?] a[data-turbo-prefetch=false]", Components::Themes::Row.dom_id(theme.id)
+  ensure
+    GenerateThemeJob.client = nil
+  end
+
+  test "publishing from the editor's dialog swaps no row" do
+    post theme_publication_path(themes(:zinc)), params: { from: "export_dialog" }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=?]", Components::Editor::ExportDialog.host_id(themes(:zinc).id)
+    assert_select "turbo-stream[target=?]", Components::Themes::Row.dom_id(themes(:zinc).id), count: 0
+  end
 end

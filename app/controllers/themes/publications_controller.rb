@@ -25,13 +25,21 @@ class Themes::PublicationsController < ApplicationController
   end
 
   # Publishing or unpublishing from inside the Export dialog: the dialog comes back open on the new body (links or draft offer), the toggle and the header state follow.
+  # A list row's compact dialog (home or /themes) also gets the row link replaced, never the item around it, where the open dialog lives; on a page without that id it is a no-op.
   def render_dialog(model)
     sharing = Exports::Presenter::Sharing.new(model, base_url: request.base_url)
-    compact = params[:trigger] == Components::Editor::ExportDialog::Body::TRIGGER_ROW
-    render turbo_stream: [
-      turbo_stream.replace(Components::Editor::ExportDialog.host_id(model.id), Components::Editor::ExportDialog.new(presenter: sharing, open: true, compact:)),
+    from_row = params[:trigger] == Components::Editor::ExportDialog::Body::TRIGGER_ROW
+    streams = [
+      turbo_stream.replace(Components::Editor::ExportDialog.host_id(model.id), Components::Editor::ExportDialog.new(presenter: sharing, open: true, compact: from_row)),
       turbo_stream.replace(Components::Editor::PublishToggle::FORM_ID, Components::Editor::PublishToggle.new(presenter: sharing)),
       turbo_stream.replace(Components::Editor::PublicationState::ID, Components::Editor::PublicationState.new(presenter: sharing))
     ]
+    streams << row_stream(model) if from_row
+    render turbo_stream: streams
+  end
+
+  def row_stream(model)
+    card = Themes::Presenter::Card.new(model, base_url: request.base_url, fresh_ids: fresh_theme_ids)
+    turbo_stream.replace(Components::Themes::Row.dom_id(model.id), Components::Themes::Row.new(card:))
   end
 end

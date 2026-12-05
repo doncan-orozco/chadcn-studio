@@ -57,6 +57,14 @@ class Views::Pages::HomeTest < ActiveSupport::TestCase
     assert_equal [ "ghost" ], triggers.map { |trigger| trigger["data-variant"] }.uniq
   end
 
+  test "each theme's row link has its own DOM id, the target of a publication's stream" do
+    page = render_home(themes: Theme.all)
+
+    ids = page.css("ul[aria-label='Your themes'] a[id]").map { |link| link["id"] }
+
+    assert_equal Theme.all.map { |theme| Components::Themes::Row.dom_id(theme.id) }.sort, ids.sort
+  end
+
   private
 
   def edit_path(theme) = Rails.application.routes.url_helpers.edit_theme_path(theme)
