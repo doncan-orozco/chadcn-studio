@@ -10,8 +10,8 @@ class Views::Pages::HomeTest < ActiveSupport::TestCase
     note = page.at_css("a[href='/themes/new']").parent.next_element
 
     assert_equal "setup-note", note["data-testid"]
-    assert_includes note["class"].split, "text-foreground/70"
-    assert_includes note.text, "not set up in this studio"
+    assert_includes note["class"].split, "text-muted-foreground"
+    assert_equal "Describing a theme is not set up in this studio.", note.text.strip
     assert_nil page.at_css("#generation-prompt, [data-testid=generate]")
     assert_empty page.css("a").select { |link| link.text.strip == "Describe a theme" }
   end
