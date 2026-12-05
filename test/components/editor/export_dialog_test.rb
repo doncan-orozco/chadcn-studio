@@ -70,4 +70,10 @@ class Components::Editor::ExportDialogTest < ActiveSupport::TestCase
     assert_equal "Export", trigger.text.strip
     assert_equal "Export Blue", trigger["aria-label"]
   end
+
+  test "a dialog reopened after unpublishing tells its body that sharing stopped" do
+    template = render_dialog(themes(:blue), open: true, unpublished: true).at_css("template")
+
+    assert template.at_css("[data-testid=export-stopped]")
+  end
 end

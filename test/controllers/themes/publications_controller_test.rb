@@ -148,4 +148,22 @@ class Themes::PublicationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=?]", Components::Editor::ExportDialog.host_id(themes(:zinc).id)
     assert_select "turbo-stream[target=?]", Components::Themes::Row.dom_id(themes(:zinc).id), count: 0
   end
+
+  test "unpublishing from the dialog answers that sharing stopped" do
+    theme = themes(:slate)
+    [ {}, { trigger: "row" } ].each do |extra|
+      Themes::Operation::Publish.new.call(model: theme.reload)
+
+      delete theme_publication_path(theme), params: { from: "export_dialog", **extra }, as: :turbo_stream
+
+      assert_select "turbo-stream[target=?] [data-testid=export-stopped]", Components::Editor::ExportDialog.host_id(theme.id), /no longer shared/
+    end
+  end
+
+  test "publishing from the dialog says nothing about sharing having stopped" do
+    post theme_publication_path(themes(:zinc)), params: { from: "export_dialog" }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "[data-testid=export-stopped]", count: 0
+  end
 end

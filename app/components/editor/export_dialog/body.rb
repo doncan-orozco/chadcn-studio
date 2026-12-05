@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # The body of the Export dialog: the downloads always (a draft's go through the studio's own `?draft=1` export), then the publish
-# offer on a draft, or the Published state, the public URL's import command and Unpublish once public.
+# offer on a draft, or the Published state, the public URL's import command and Unpublish once public. Right after Unpublish, the
+# offer says that sharing stopped.
 class Components::Editor::ExportDialog::Body < Components::Base
   include Phlex::Rails::Helpers::FormAuthenticityToken
 
@@ -21,9 +22,11 @@ class Components::Editor::ExportDialog::Body < Components::Base
             "dark:group-has-[[data-download-next]:not([hidden])]/downloads:hover:bg-input/50"
   private_constant :YIELDED
 
-  def initialize(presenter:, compact: false)
+  # unpublished: sharing has just stopped, so a draft's offer says so instead of introducing Publish.
+  def initialize(presenter:, compact: false, unpublished: false)
     @presenter = presenter
     @compact = compact
+    @unpublished = unpublished
   end
 
   def view_template
@@ -39,10 +42,21 @@ class Components::Editor::ExportDialog::Body < Components::Base
   # An unpublished theme is downloaded right away; only the public URL and the import command wait for Publish.
   def draft_offer
     publication_form(class: "grid gap-3", data: { testid: "export-draft" }) do
-      p(class: "text-sm text-muted-foreground") { "This theme is not published yet. Publishing makes it readable by anyone with its link and shows the command that imports it; you can unpublish it at any time." }
+      @unpublished ? stopped_line : first_time_line
       render Chadcn::Button.new(type: "submit", variant: "outline", data: { testid: "export-publish" }) { "Publish and show import command" }
     end
   end
+
+  def first_time_line
+    p(class: "text-sm text-muted-foreground") { "This theme is not published yet. Publishing makes it readable by anyone with its link and shows the command that imports it; you can unpublish it at any time." }
+  end
+
+  def stopped_line
+    p(id: stopped_line_id, role: "status", class: "text-sm text-muted-foreground", data: { testid: "export-stopped" }) { "#{@presenter.name} is no longer shared. Its public link has stopped working." }
+  end
+
+  # Several themes' dialogs live on one page.
+  def stopped_line_id = "export-stopped-#{@presenter.id}"
 
   def downloads
     div(class: "group/downloads grid gap-2") do
@@ -96,7 +110,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
   def download_buttons
     # One filled button, on the current step: a draft's CSS download (until it is used); once published, the import command's Copy.
     # The dialog opens with focus on that same step (`data-export-start`), so a stray Enter never publishes or unpublishes.
-    render Chadcn::Button.new(as_child: :a, href: @presenter.css.download_path, download: @presenter.css.filename, variant: (@presenter.published? ? "outline" : "default"), class: (YIELDED unless @presenter.published?), data: { testid: "download-css", action: "editor--export#downloaded", export_start: (true unless @presenter.published?) }) { @presenter.css.download_label }
+    render Chadcn::Button.new(as_child: :a, href: @presenter.css.download_path, download: @presenter.css.filename, variant: (@presenter.published? ? "outline" : "default"), class: (YIELDED unless @presenter.published?), aria: { describedby: (stopped_line_id if @unpublished && !@presenter.published?) }, data: { testid: "download-css", action: "editor--export#downloaded", export_start: (true unless @presenter.published?) }) { @presenter.css.download_label }
     render Chadcn::Button.new(as_child: :a, href: @presenter.json.download_path, download: @presenter.json.filename, variant: "outline", data: { testid: "download-json" }) { "Download JSON" }
   end
 

@@ -36,7 +36,7 @@ class ExportsTest < ApplicationSystemTestCase
     find(:testid, "export-unpublish").click
 
     assert_selector :testid, "export-panel"
-    assert_selector :testid, "export-draft", text: "anyone with its link"
+    assert_selector :testid, "export-stopped", text: "Slate is no longer shared. Its public link has stopped working."
     assert_selector :testid, "download-css"
     assert_no_selector :testid, "import-command"
     assert_not_predicate themes(:slate).reload, :published?
@@ -53,7 +53,7 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_current_path root_path
     assert_selector :testid, "export-panel"
-    assert_selector :testid, "export-draft", text: "anyone with its link"
+    assert_selector :testid, "export-stopped", text: "Slate is no longer shared. Its public link has stopped working."
     assert_selector :testid, "download-css"
     assert_no_selector :testid, "import-command"
     assert_not_predicate themes(:slate).reload, :published?
@@ -177,7 +177,7 @@ class ExportsTest < ApplicationSystemTestCase
     find("button[aria-label='Export Zinc']").click
     find(:testid, "export-unpublish").click
 
-    assert_selector :testid, "export-draft"
+    assert_selector :testid, "export-stopped", text: "Zinc is no longer shared. Its public link has stopped working."
     send_keys :escape
 
     within(row) { assert_no_selector :testid, "row-published" }

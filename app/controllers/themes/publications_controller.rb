@@ -30,7 +30,7 @@ class Themes::PublicationsController < ApplicationController
     sharing = Exports::Presenter::Sharing.new(model, base_url: request.base_url)
     from_row = params[:trigger] == Components::Editor::ExportDialog::Body::TRIGGER_ROW
     streams = [
-      turbo_stream.replace(Components::Editor::ExportDialog.host_id(model.id), Components::Editor::ExportDialog.new(presenter: sharing, open: true, compact: from_row)),
+      turbo_stream.replace(Components::Editor::ExportDialog.host_id(model.id), Components::Editor::ExportDialog.new(presenter: sharing, open: true, compact: from_row, unpublished: !model.published?)),
       turbo_stream.replace(Components::Editor::PublishToggle::FORM_ID, Components::Editor::PublishToggle.new(presenter: sharing)),
       turbo_stream.replace(Components::Editor::PublicationState::ID, Components::Editor::PublicationState.new(presenter: sharing))
     ]
