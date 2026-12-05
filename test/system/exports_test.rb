@@ -100,6 +100,22 @@ class ExportsTest < ApplicationSystemTestCase
     assert_selector :testid, "import-copy", text: "Copy", exact_text: true, wait: 5
   end
 
+  test "the public link has its own Copy, which confirms without touching the command's" do
+    visit edit_theme_path(themes(:slate))
+
+    click_on "Export"
+
+    assert_match(%r{\Ahttp://.+/t/slate\.css\z}, find(:testid, "public-link").text)
+    click_on "Copy link"
+
+    assert_selector :testid, "public-link-copy", text: "Copied"
+    assert_selector :testid, "public-link-copy-status", text: "Copied", visible: :all
+    # Read once: a retrying wait would outlast the controller's 2 s reset and hide a wrong confirmation of the command.
+    assert_selector :testid, "import-copy", text: "Copy", exact_text: true, wait: 0
+    assert_selector :testid, "import-copy-status", text: "", exact_text: true, visible: :all, wait: 0
+    assert_selector :testid, "public-link-copy", text: "Copy link", exact_text: true, wait: 5
+  end
+
   test "the CSS download is labelled and saved as theme.css, and the dialog says it was downloaded" do
     visit edit_theme_path(themes(:slate))
 

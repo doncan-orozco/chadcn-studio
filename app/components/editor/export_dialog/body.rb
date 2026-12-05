@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # The body of the Export dialog: the downloads always (a draft's go through the studio's own `?draft=1` export), then the publish
-# offer on a draft, or the Published state, the public URL's import command and Unpublish once public. Right after Unpublish, the
-# offer says that sharing stopped.
+# offer on a draft. Once public it opens with the Published state and Unpublish, and the downloads are followed by the public link
+# and its import command, each with its own Copy. Right after Unpublish, the offer says that sharing stopped.
 class Components::Editor::ExportDialog::Body < Components::Base
   include Phlex::Rails::Helpers::FormAuthenticityToken
 
@@ -21,6 +21,9 @@ class Components::Editor::ExportDialog::Body < Components::Base
             "dark:group-has-[[data-download-next]:not([hidden])]/downloads:bg-input/30 " \
             "dark:group-has-[[data-download-next]:not([hidden])]/downloads:hover:bg-input/50"
   private_constant :YIELDED
+  # An `editor--export` scope of its own, so a Copy inside it reads and confirms only what sits beside it.
+  COPY_SCOPE = { controller: "editor--export", editor__export_copied_label_value: "Copied" }.freeze
+  private_constant :COPY_SCOPE
 
   # unpublished: sharing has just stopped, so a draft's offer says so instead of introducing Publish.
   def initialize(presenter:, compact: false, unpublished: false)
@@ -33,7 +36,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
     div(class: "grid gap-4", data: { controller: "editor--export", editor__export_downloaded_label_value: @presenter.css.downloaded_label, editor__export_copied_label_value: "Copied" }) do
       published_row if @presenter.published?
       downloads
-      @presenter.published? ? import_command : draft_offer
+      @presenter.published? ? public_import : draft_offer
     end
   end
 
@@ -79,9 +82,8 @@ class Components::Editor::ExportDialog::Body < Components::Base
 
   # Its own controller scope, so its Copy reads and confirms this command and never the published one.
   def file_command
-    div(class: "grid gap-1 text-foreground", role: "group", aria: { label: "Import command for the downloaded file" },
-        data: { controller: "editor--export", editor__export_copied_label_value: "Copied" }) do
-      command_block(@presenter.css.file_import_command, testid: "file-command", copy_testid: "file-command-copy", copy_label: "Copy command",
+    div(class: "grid gap-1 text-foreground", role: "group", aria: { label: "Import command for the downloaded file" }, data: COPY_SCOPE) do
+      copy_block(@presenter.css.file_import_command, testid: "file-command", copy_testid: "file-command-copy", copy_label: "Copy command",
         copy_variant: (@presenter.published? ? "outline" : "default"))
     end
   end
@@ -114,19 +116,40 @@ class Components::Editor::ExportDialog::Body < Components::Base
     render Chadcn::Button.new(as_child: :a, href: @presenter.json.download_path, download: @presenter.json.filename, variant: "outline", data: { testid: "download-json" }) { "Download JSON" }
   end
 
-  def import_command
-    div(class: "grid gap-1", role: "group", aria: { labelledby: "import-command-label" }) do
-      p(id: "import-command-label", class: "text-sm font-medium leading-none") { "Import into a chadcn app" }
-      command_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy", copy_variant: "default", start: true)
+  # What only a published theme has: the link to share, then the command that imports from it.
+  def public_import
+    public_link
+    import_command
+  end
+
+  # Its own controller scope, so the command's Copy stays the outer one: the filled button and the dialog's start.
+  def public_link
+    labelled_group(@presenter.css.link_label, name: "public-link", data: COPY_SCOPE) do
+      copy_block(@presenter.css.url, testid: "public-link", copy_testid: "public-link-copy", copy_label: @presenter.css.copy_link_label, copy_variant: "outline")
     end
   end
 
-  # A command to paste in a terminal, its Copy button below, and the line that announces the copy; the caller provides the
-  # `editor--export` scope.
-  def command_block(command, testid:, copy_testid:, copy_label:, copy_variant:, start: nil)
-    code(class: "block w-full break-words rounded-md border bg-muted px-3 py-2 font-mono text-xs", data: { testid:, editor__export_target: "source" }) { with_wrap_points(command) }
+  def import_command
+    labelled_group("Import into a chadcn app", name: "import-command") do
+      copy_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy", copy_variant: "default", starts_dialog: true)
+    end
+  end
+
+  # A group named by its visible label; the label's id carries the theme's, since several dialogs live on one page.
+  def labelled_group(label, name:, data: {})
+    label_id = "#{name}-label-#{@presenter.id}"
+    div(class: "grid gap-1", role: "group", aria: { labelledby: label_id }, data:) do
+      p(id: label_id, class: "text-sm font-medium leading-none") { label }
+      yield
+    end
+  end
+
+  # A text to copy (a terminal command or a URL), its Copy button below, and the line that announces the copy; the caller provides
+  # the `editor--export` scope.
+  def copy_block(text, testid:, copy_testid:, copy_label:, copy_variant:, starts_dialog: false)
+    code(class: "block w-full break-words rounded-md border bg-muted px-3 py-2 font-mono text-xs", data: { testid:, editor__export_target: "source" }) { with_wrap_points(text) }
     div(class: "flex justify-end") do
-      render Chadcn::Button.new(type: "button", variant: copy_variant, data: { testid: copy_testid, editor__export_target: "button", action: "editor--export#copy", export_start: start }) { copy_label }
+      render Chadcn::Button.new(type: "button", variant: copy_variant, data: { testid: copy_testid, editor__export_target: "button", action: "editor--export#copy", export_start: (true if starts_dialog) }) { copy_label }
     end
     span(class: "sr-only", role: "status", data: { testid: "#{copy_testid}-status", editor__export_target: "status" })
   end

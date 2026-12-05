@@ -20,6 +20,9 @@ class Exports::Presenter::Css < Core::Presenter::Base
   end
 
   def url = "#{@base_url}#{path}"
+  # Names the URL shown on its own, and a Copy that says apart from the command's what it copies.
+  def link_label = "Public link"
+  def copy_link_label = "Copy link"
   def path = helpers.theme_export_path(slug, format: "css")
   # What the studio's download link points at: the public URL once published, the draft export before.
   def download_path = published? ? path : helpers.theme_export_path(slug, format: "css", draft: 1)
