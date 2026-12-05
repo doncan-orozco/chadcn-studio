@@ -163,7 +163,7 @@ class ExportsTest < ApplicationSystemTestCase
 
   test "home's row follows publishing and unpublishing in its dialog" do
     visit root_path
-    row = "#theme-row-#{themes(:zinc).id}"
+    row = "##{Components::Themes::Row.dom_id(themes(:zinc).id)}"
 
     within(row) { assert_no_selector :testid, "row-published" }
     find("button[aria-label='Export Zinc']").click
@@ -172,6 +172,7 @@ class ExportsTest < ApplicationSystemTestCase
     assert_selector :testid, "dialog-published"
     send_keys :escape
 
+    assert_no_selector :testid, "export-panel"
     within(row) { assert_selector :testid, "row-published", text: "Published" }
     find("button[aria-label='Export Zinc']").click
     find(:testid, "export-unpublish").click
