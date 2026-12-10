@@ -62,7 +62,16 @@ class Components::Editor::ExportDialog < Components::Base
   def heading
     render Chadcn::Dialog::Header.new do
       render(Chadcn::Dialog::Title.new { @presenter.dialog_title })
-      render(Chadcn::Dialog::Description.new { "Download theme.css and import it into your app; once published, import it or share it by its link." })
+      render(Chadcn::Dialog::Description.new { description })
+    end
+  end
+
+  # Each route is named with its goal; a published theme has no Publish left to name.
+  def description
+    if @presenter.published?
+      "Copy the command below to import it into your app, or share it by its public link."
+    else
+      "Download theme.css to get the command that imports it into your app; publish to share it by link."
     end
   end
 end
