@@ -48,6 +48,12 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_match(/unpublish it at any time/, text)
   end
 
+  test "the note beside Publish says its command imports from the public link, apart from the downloaded file's" do
+    text = render_body(themes(:zinc)).at_css("[data-testid=export-draft] p").text
+
+    assert_match(/shows the command that imports it from that link/, text)
+  end
+
   test "what to do with the downloaded file is written under the downloads and stays hidden until a download" do
     published = render_body(themes(:slate)).at_css("[data-testid=download-next]")
     draft = render_body(themes(:zinc)).at_css("[data-testid=download-next]")
