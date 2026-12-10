@@ -70,9 +70,9 @@ class Generations::Presenter::StatusTest < ActiveSupport::TestCase
     assert_not_predicate Generations::Presenter::Status.new(Generation.new, failure: :throttled), :setup_needed?
   end
 
-  test "the setup summary is the first sentence of the setup note, without the operator's instruction" do
-    assert_equal "Describing a theme is not set up in this studio.", Generations::Presenter::Status.setup_summary
-    assert Generations::Presenter::Status.setup_note.start_with?("#{Generations::Presenter::Status.setup_summary} ")
+  test "the setup note is whole or absent: no page gets the first sentence without the operator's instruction" do
+    assert_equal "Describing a theme is not set up in this studio. Set ANTHROPIC_API_KEY and restart the studio to let Claude pick the colors from your words.", Generations::Presenter::Status.setup_note
+    assert_not_respond_to Generations::Presenter::Status, :setup_summary
   end
 
   test "a failure of the generation can be retried; one that never started or a limit cannot" do
