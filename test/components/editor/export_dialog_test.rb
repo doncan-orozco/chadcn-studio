@@ -30,17 +30,25 @@ class Components::Editor::ExportDialogTest < ActiveSupport::TestCase
     end
   end
 
-  test "the dialog's description names both ways into an app: download and import, or once published import or share by its link" do
+  test "a draft's description maps each route to its goal: download for the import command, publish to share by link" do
     template = render_dialog(themes(:blue)).at_css("template")
 
-    assert_equal "Download theme.css and import it into your app; once published, import it or share it by its link.", description(template)
+    assert_equal "Download theme.css to get the command that imports it into your app; publishing shares it by link.", description(template)
     assert template.at_css("[data-testid=export-draft]")
+  end
+
+  test "the description is one sentence and leaves the publishing details to the note beside Publish" do
+    text = description(render_dialog(themes(:blue)).at_css("template"))
+
+    assert_equal 1, text.scan("import").size
+    assert_equal 1, text.scan(/\.(?:\s|\z)/).size
+    assert_no_match(/once published|anyone|unpublish/i, text)
   end
 
   test "a published theme's reopened dialog keeps the description true, with no offer to publish it again" do
     template = render_dialog(themes(:slate), open: true).at_css("template")
 
-    assert_equal "Download theme.css and import it into your app; once published, import it or share it by its link.", description(template)
+    assert_equal "Download theme.css to get the command that imports it into your app; publishing shares it by link.", description(template)
     assert template.at_css("[data-testid=dialog-published]")
     assert_nil template.at_css("[data-testid=export-draft]")
     assert_nil template.at_css("[data-testid=export-publish]")

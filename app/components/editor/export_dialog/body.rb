@@ -51,7 +51,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
   end
 
   def first_time_line
-    p(class: "text-sm text-muted-foreground") { "This theme is not published yet. Publishing makes it readable by anyone with its link and shows the command that imports it; you can unpublish it at any time." }
+    p(class: "text-sm text-muted-foreground") { "This theme is not published yet. Publishing makes it readable by anyone with its link and shows the command that imports it from that link; you can unpublish it at any time." }
   end
 
   def stopped_line
