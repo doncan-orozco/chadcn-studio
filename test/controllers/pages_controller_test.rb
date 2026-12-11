@@ -18,16 +18,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "home says describing is not set up in one muted line under Create theme while generation is off" do
+  test "home keeps no line about describing not being set up while generation is off" do
     key = ENV.delete("ANTHROPIC_API_KEY")
     get root_path
 
-    assert_select "main [data-testid=setup-note]", text: /not set up in this studio/, count: 1
-    assert_select "main a", text: "Describe a theme", count: 0
-    assert_select "main #generation-prompt, main [data-testid=generate]", count: 0
-    create = css_select("main a[href=\"#{new_theme_path}\"]").first
-
-    assert_equal "setup-note", create.parent.next_element["data-testid"], "the line follows the row that holds Create theme"
+    assert_select "main [data-testid=setup-note]", count: 0
+    assert_select "main", text: /not set up/i, count: 0
+    assert_select "main a[href=?]", new_theme_path, text: "Create theme"
   ensure
     ENV["ANTHROPIC_API_KEY"] = key if key
   end
@@ -137,7 +134,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "main a", text: "Describe a theme", count: 0
     assert_select "main a[href*=generation-prompt]", count: 0
-    assert_select "main p:not([data-testid=setup-note])", text: /describe/i, count: 0
+    assert_select "main #generation-prompt, main [data-testid=generate]", count: 0
+    assert_select "main p", text: /describ/i, count: 0
   ensure
     ENV["ANTHROPIC_API_KEY"] = key if key
   end
