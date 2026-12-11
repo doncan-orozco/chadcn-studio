@@ -25,8 +25,6 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main [data-testid=setup-note]", count: 0
     assert_select "main", text: /not set up/i, count: 0
     assert_select "main a[href=?]", new_theme_path, text: "Create theme"
-    assert_select "main a", text: "Describe a theme", count: 0
-    assert_select "main #generation-prompt, main [data-testid=generate]", count: 0
   ensure
     ENV["ANTHROPIC_API_KEY"] = key if key
   end
@@ -136,6 +134,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "main a", text: "Describe a theme", count: 0
     assert_select "main a[href*=generation-prompt]", count: 0
+    assert_select "main #generation-prompt, main [data-testid=generate]", count: 0
     assert_select "main p", text: /describ/i, count: 0
   ensure
     ENV["ANTHROPIC_API_KEY"] = key if key

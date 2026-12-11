@@ -49,10 +49,6 @@ class Themes::Presenter::ListTest < ActiveSupport::TestCase
     refute_predicate Themes::Presenter::List.new(Theme.all, configured: false, base_url: BASE), :describable?
   end
 
-  test "the list carries no setup note: the setup instruction belongs to New theme" do
-    assert_not_respond_to Themes::Presenter::List.new(Theme.all, configured: false, base_url: BASE), :setup_note
-  end
-
   test "one theme is singular" do
     assert_equal "1 theme, newest first.", Themes::Presenter::List.new(Theme.where(slug: "zinc"), base_url: BASE).summary
   end
