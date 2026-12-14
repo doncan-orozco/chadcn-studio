@@ -14,6 +14,13 @@ class Exports::Presenter::Sharing < Core::Presenter::Base
   def publication_state = published? ? "Published" : "Not published"
   def public_path = published? ? css.path : nil
   def dialog_title = "Export #{name}"
+  # The dialog's one-sentence intro names the route to the import command first: Publish on a draft, Copy once the command is there.
+  def dialog_description
+    return "Copy the command that imports it into your app, or download theme.css to import the file." if published?
+
+    "Publish to get the command that imports it into your app, or download theme.css to import the file."
+  end
+
   def css = @css ||= Exports::Presenter::Css.new(__getobj__, base_url: @base_url)
   def json = @json ||= Exports::Presenter::Json.new(__getobj__)
 end
