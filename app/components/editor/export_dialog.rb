@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Getting the theme out: download the CSS or JSON and read the command that imports the public URL. A draft has no URL
+# Getting the theme out: download the CSS or JSON and read the command that imports it. A draft has no public URL
 # yet, so the dialog offers to publish it in place. The gem mounts the portal from an inert template on every open, so
 # the publication answers with a Turbo Stream that replaces this whole host with the dialog open on the published body.
 # The host also tells `editor--export` where the dialog starts: the gem skips links, so on a draft it would focus Publish.
@@ -62,7 +62,7 @@ class Components::Editor::ExportDialog < Components::Base
   def heading
     render Chadcn::Dialog::Header.new do
       render(Chadcn::Dialog::Title.new { @presenter.dialog_title })
-      render(Chadcn::Dialog::Description.new { "Download theme.css to get the command that imports it into your app; publishing shares it by link." })
+      render(Chadcn::Dialog::Description.new { @presenter.dialog_description })
     end
   end
 end

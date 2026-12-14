@@ -1,15 +1,16 @@
 # frozen_string_literal: true
 
 # The body of the Export dialog: the downloads always (a draft's go through the studio's own `?draft=1` export), then the publish
-# offer on a draft. Once public it opens with the Published state and Unpublish, and the downloads are followed by the public link
-# and its import command, each with its own Copy. Right after Unpublish, the offer says that sharing stopped.
+# offer on a draft, whose Publish is the filled button until a download shows the file's command. Once public it opens with the
+# Published state and Unpublish, and the downloads are followed by the public link and its import command, each with its own
+# Copy. Right after Unpublish, the offer says that sharing stopped.
 class Components::Editor::ExportDialog::Body < Components::Base
   include Phlex::Rails::Helpers::FormAuthenticityToken
 
   ORIGIN = "export_dialog"
   # The publish form says which trigger its dialog came from (`trigger=row`), so the response rebuilds that very trigger.
   TRIGGER_ROW = "row"
-  # Once a download shows the file's command, that Copy takes the fill and a draft's CSS download gives it up: a copy of
+  # Once a download shows the file's command, that Copy takes the fill and a draft's Publish gives it up: a copy of
   # `Chadcn::Button::VARIANTS["outline"]` behind the downloads group (Tailwind needs the literal classes).
   YIELDED = "group-has-[[data-download-next]:not([hidden])]/downloads:border " \
             "group-has-[[data-download-next]:not([hidden])]/downloads:bg-background " \
@@ -33,7 +34,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
   end
 
   def view_template
-    div(class: "grid gap-4", data: { controller: "editor--export", editor__export_downloaded_label_value: @presenter.css.downloaded_label, editor__export_copied_label_value: "Copied" }) do
+    div(class: "group/downloads grid gap-4", data: { controller: "editor--export", editor__export_downloaded_label_value: @presenter.css.downloaded_label, editor__export_copied_label_value: "Copied" }) do
       published_row if @presenter.published?
       downloads
       @presenter.published? ? public_import : draft_offer
@@ -46,7 +47,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
   def draft_offer
     publication_form(class: "grid gap-3", data: { testid: "export-draft" }) do
       @unpublished ? stopped_line : first_time_line
-      render Chadcn::Button.new(type: "submit", variant: "outline", data: { testid: "export-publish" }) { "Publish and show import command" }
+      render Chadcn::Button.new(type: "submit", variant: "default", class: YIELDED, data: { testid: "export-publish" }) { "Publish and show import command" }
     end
   end
 
@@ -62,7 +63,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
   def stopped_line_id = "export-stopped-#{@presenter.id}"
 
   def downloads
-    div(class: "group/downloads grid gap-2") do
+    div(class: "grid gap-2") do
       div(class: "flex gap-2") { download_buttons }
       span(class: "text-sm text-muted-foreground", role: "status", data: { testid: "download-css-status", editor__export_target: "downloadStatus" })
       next_steps
@@ -110,9 +111,10 @@ class Components::Editor::ExportDialog::Body < Components::Base
   end
 
   def download_buttons
-    # One filled button, on the current step: a draft's CSS download (until it is used); once published, the import command's Copy.
-    # The dialog opens with focus on that same step (`data-export-start`), so a stray Enter never publishes or unpublishes.
-    render Chadcn::Button.new(as_child: :a, href: @presenter.css.download_path, download: @presenter.css.filename, variant: (@presenter.published? ? "outline" : "default"), class: (YIELDED unless @presenter.published?), aria: { describedby: (stopped_line_id if @unpublished && !@presenter.published?) }, data: { testid: "download-css", action: "editor--export#downloaded", export_start: (true unless @presenter.published?) }) { @presenter.css.download_label }
+    # The CSS download is always outline: a draft's filled button is Publish (until a download shows the file's command), a published
+    # theme's is the import command's Copy. A draft's dialog still opens with focus on this download (`data-export-start`), so a
+    # stray Enter never publishes.
+    render Chadcn::Button.new(as_child: :a, href: @presenter.css.download_path, download: @presenter.css.filename, variant: "outline", aria: { describedby: (stopped_line_id if @unpublished && !@presenter.published?) }, data: { testid: "download-css", action: "editor--export#downloaded", export_start: (true unless @presenter.published?) }) { @presenter.css.download_label }
     render Chadcn::Button.new(as_child: :a, href: @presenter.json.download_path, download: @presenter.json.filename, variant: "outline", data: { testid: "download-json" }) { "Download JSON" }
   end
 

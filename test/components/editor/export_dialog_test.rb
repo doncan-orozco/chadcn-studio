@@ -30,28 +30,39 @@ class Components::Editor::ExportDialogTest < ActiveSupport::TestCase
     end
   end
 
-  test "a draft's description maps each route to its goal: download for the import command, publish to share by link" do
+  DRAFT_INTRO = "Publish to get the command that imports it into your app, or download theme.css to import the file."
+  PUBLISHED_INTRO = "Copy the command that imports it into your app, or download theme.css to import the file."
+
+  test "a draft's description leads with Publish for the import command and offers the file as the other route" do
     template = render_dialog(themes(:blue)).at_css("template")
 
-    assert_equal "Download theme.css to get the command that imports it into your app; publishing shares it by link.", description(template)
+    assert_equal DRAFT_INTRO, description(template)
+    assert_operator description(template).index("Publish"), :<, description(template).index("download")
     assert template.at_css("[data-testid=export-draft]")
   end
 
-  test "the description is one sentence and leaves the publishing details to the note beside Publish" do
-    text = description(render_dialog(themes(:blue)).at_css("template"))
+  test "each description is one sentence and leaves the publishing details to the note beside Publish" do
+    [ :blue, :slate ].each do |name|
+      text = description(render_dialog(themes(name)).at_css("template"))
 
-    assert_equal 1, text.scan("import").size
-    assert_equal 1, text.scan(/\.(?:\s|\z)/).size
-    assert_no_match(/once published|anyone|unpublish/i, text)
+      assert_equal 1, text.scan(/\.(?:\s|\z)/).size
+      assert_no_match(/once published|anyone|unpublish|link/i, text)
+    end
   end
 
-  test "a published theme's reopened dialog keeps the description true, with no offer to publish it again" do
+  test "a published theme's description names Copy, since its dialog has no offer to publish again" do
     template = render_dialog(themes(:slate), open: true).at_css("template")
 
-    assert_equal "Download theme.css to get the command that imports it into your app; publishing shares it by link.", description(template)
+    assert_equal PUBLISHED_INTRO, description(template)
     assert template.at_css("[data-testid=dialog-published]")
     assert_nil template.at_css("[data-testid=export-draft]")
     assert_nil template.at_css("[data-testid=export-publish]")
+  end
+
+  test "a dialog reopened after unpublishing goes back to the draft's description" do
+    template = render_dialog(themes(:blue), open: true, unpublished: true).at_css("template")
+
+    assert_equal DRAFT_INTRO, description(template)
   end
 
   test "the editor's trigger reads as the way into your app, with no label of its own" do
