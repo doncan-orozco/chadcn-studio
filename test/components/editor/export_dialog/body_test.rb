@@ -129,10 +129,10 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     group = html.at_css("[data-testid=export-publish]").ancestors.find { |node| node["class"].to_s.split.include?("group/downloads") }
 
     assert group, "Publish sits outside the downloads group"
-    assert group.at_css("[data-testid=download-next]")
+    assert group.at_css("[data-testid=download-next][data-download-next][hidden]"), "the hand-over selector keys on data-download-next, hidden until a download"
   end
 
-  test "the CSS download no longer carries the fill hand-over" do
+  test "the CSS download never takes part in the fill hand-over" do
     [ :zinc, :slate ].each do |name|
       assert_no_match(/group-has-/, render_body(themes(name)).at_css("[data-testid=download-css]")["class"])
     end
