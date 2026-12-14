@@ -174,7 +174,8 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_current_path root_path
     assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
-    assert_match(%r{/t/slate\.css\]"\z}, find(:testid, "import-command", visible: :all).text(:all))
+    assert_selector :testid, "file-command", text: %(bin/rails "theme:import[path/to/theme.css]")
+    assert_no_selector :testid, "import-command"
   end
 
   test "home's row follows publishing and unpublishing in its dialog" do
@@ -322,6 +323,22 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_selector :testid, "import-command"
     assert_selector(:testid, "import-copy") { |button| background_of(button) == primary }
+  end
+
+  test "on a published theme the keyboard opens Or skip the file and reaches the public link" do
+    visit edit_theme_path(themes(:slate))
+    click_on "Export"
+    find(:testid, "download-css").click
+
+    find(:testid, "file-command-copy").send_keys(:tab)
+
+    assert_selector "summary", text: "Or skip the file", focused: true
+    send_keys :enter
+
+    assert_selector :testid, "public-link"
+    send_keys :tab
+
+    assert_selector :testid, "public-link-copy", focused: true
   end
 
   test "after a download the path note fits on one line" do

@@ -34,7 +34,7 @@ class Exports::Presenter::CssTest < ActiveSupport::TestCase
     assert_equal %(bin/rails "theme:import[#{URL}]"), export.import_command
   end
 
-  test "it leads into the file's command" do
+  test "the file's command imports from the placeholder path, and its lead names no command" do
     draft = Exports::Presenter::Css.new(themes(:zinc), base_url: BASE)
 
     assert_equal %(bin/rails "theme:import[path/to/theme.css]"), draft.file_import_command

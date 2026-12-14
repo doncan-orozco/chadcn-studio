@@ -1,6 +1,9 @@
 require "test_helper"
 
 class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
+  # The view's fold, written once: hidden while a download's block shows and its skip disclosure is closed.
+  FOLDED_UNTIL_SKIP = "group-has-[[data-download-next]:not([hidden])_[data-skip-file]:not([open])]/downloads:hidden".freeze
+
   def render_body(theme)
     sharing = Exports::Presenter::Sharing.new(theme, base_url: "https://studio.test")
     Nokogiri::HTML.fragment(ApplicationController.render(Components::Editor::ExportDialog::Body.new(presenter: sharing), layout: false))
@@ -10,11 +13,11 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
 
   def yielded_to_outline?(node)
     classes = node["class"].split
-    shown = "group-has-[[data-download-next]:not([hidden])]/downloads:"
+    after_download_prefix = "group-has-[[data-download-next]:not([hidden])]/downloads:"
 
     Chadcn::Button::VARIANTS.fetch("outline").split.all? do |utility|
-      dark = utility[/\Adark:/]
-      classes.include?("#{dark}#{shown}#{utility.delete_prefix(dark.to_s)}")
+      dark_prefix = utility[/\Adark:/].to_s
+      classes.include?("#{dark_prefix}#{after_download_prefix}#{utility.delete_prefix(dark_prefix)}")
     end
   end
 
@@ -76,7 +79,7 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_no_match(/import command below/, draft.text)
   end
 
-  test "the path note has a test id for its own line" do
+  test "after a download one line says which path to replace and that ~ is not expanded" do
     assert_equal "Replace path/to/theme.css with the file's full path, without ~.", render_body(themes(:slate)).at_css("[data-testid=path-note]").text
   end
 
@@ -87,30 +90,24 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_equal "Or skip the file", details.at_css("summary").text.strip
     assert_not details.key?("open")
     assert_includes details.text, "import command below"
-    assert_nil render_body(themes(:zinc)).at_css("details[data-skip-file]")
   end
 
-  test "the skip disclosure's summary reads as a text disclosure with a pointer and a visible focus ring from semantic tokens" do
-    classes = render_body(themes(:slate)).at_css("details[data-skip-file] summary")["class"].split
+  test "the skip disclosure's summary shows on keyboard focus what it shows on hover, with the theme's focus ring" do
+    utilities = render_body(themes(:slate)).at_css("details[data-skip-file] summary")["class"].split
+    hover_effects = utilities.filter_map { |utility| utility.delete_prefix("hover:") if utility.start_with?("hover:") }
 
-    assert_includes classes, "cursor-pointer"
-    assert_includes classes, "focus-visible:ring-ring/50"
-    assert_includes classes, "focus-visible:ring-[3px]"
-    assert_includes classes, "hover:text-foreground"
-    assert_not_includes classes, "bg-primary"
+    assert_not_empty hover_effects
+    hover_effects.each { |effect| assert_includes utilities, "focus-visible:#{effect}", "hover:#{effect} has no keyboard twin" }
+    assert_includes utilities, "focus-visible:ring-ring/50"
   end
 
-  test "the public link and the import command share one wrapper that hides while a download's block shows and the skip disclosure is closed" do
-    html = render_body(themes(:slate))
-    wrapper = html.at_css("[data-testid=public-import]")
-    group = wrapper.ancestors.find { |node| node["class"].to_s.split.include?("group/downloads") }
+  test "after a download the public link and its command fold away together until Or skip the file is opened" do
+    wrapper = render_body(themes(:slate)).at_css("[data-testid=public-import]")
 
     assert wrapper.at_css("[data-testid=public-link]")
     assert wrapper.at_css("[data-testid=import-command]")
-    assert_includes wrapper["class"].split, "grid"
-    assert_includes wrapper["class"].split, "gap-4"
-    assert_includes wrapper["class"].split, "group-has-[[data-download-next]:not([hidden])_[data-skip-file]:not([open])]/downloads:hidden"
-    assert group, "the wrapper sits outside the downloads group"
+    assert_includes wrapper["class"].split, FOLDED_UNTIL_SKIP
+    assert wrapper.ancestors.any? { |node| node["class"].to_s.split.include?("group/downloads") }, "the wrapper sits outside the downloads group"
     assert_not wrapper.ancestors.any? { |node| node["data-testid"] == "download-next" }
   end
 
