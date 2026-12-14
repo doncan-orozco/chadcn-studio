@@ -131,7 +131,7 @@ class Components::Editor::ExportDialog::Body < Components::Base
 
   def import_command
     labelled_group("Import into a chadcn app", name: "import-command") do
-      copy_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy", copy_variant: "default", starts_dialog: true)
+      copy_block(@presenter.css.import_command, testid: "import-command", copy_testid: "import-copy", copy_label: "Copy command", copy_variant: "default", starts_dialog: true)
     end
   end
 

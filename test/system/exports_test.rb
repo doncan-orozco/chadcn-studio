@@ -93,11 +93,11 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_match(%r{\Abin/rails "theme:import\[http://.+/t/slate\.css\]"\z}, command.text)
     assert_operator command.native.property("scrollWidth"), :<=, command.native.property("clientWidth")
-    click_on "Copy"
+    click_on "Copy command"
 
     assert_selector :testid, "import-copy", text: "Copied"
     assert_selector :testid, "import-copy-status", text: "Copied", visible: :all
-    assert_selector :testid, "import-copy", text: "Copy", exact_text: true, wait: 5
+    assert_selector :testid, "import-copy", text: "Copy command", exact_text: true, wait: 5
   end
 
   test "the public link has its own Copy, which confirms without touching the command's" do
@@ -111,7 +111,7 @@ class ExportsTest < ApplicationSystemTestCase
     assert_selector :testid, "public-link-copy", text: "Copied"
     assert_selector :testid, "public-link-copy-status", text: "Copied", visible: :all
     # Read once: a retrying wait would outlast the controller's 2 s reset and hide a wrong confirmation of the command.
-    assert_selector :testid, "import-copy", text: "Copy", exact_text: true, wait: 0
+    assert_selector :testid, "import-copy", text: "Copy command", exact_text: true, wait: 0
     assert_selector :testid, "import-copy-status", text: "", exact_text: true, visible: :all, wait: 0
     assert_selector :testid, "public-link-copy", text: "Copy link", exact_text: true, wait: 5
   end
@@ -130,10 +130,10 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_selector :testid, "download-next", text: "app/assets/tailwind/theme/theme.css"
     assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
-    click_on "Copy"
+    find(:testid, "import-copy").click
 
     assert_selector :testid, "import-copy", text: "Copied"
-    assert_selector :testid, "import-copy", text: "Copy", exact_text: true, wait: 5
+    assert_selector :testid, "import-copy", text: "Copy command", exact_text: true, wait: 5
     assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
   end
 
@@ -235,13 +235,14 @@ class ExportsTest < ApplicationSystemTestCase
     click_on "Export"
     find(:testid, "download-css").click
 
-    click_on "Copy command"
+    # Two buttons are named "Copy command" here, each in its own labelled group.
+    find(:testid, "file-command-copy").click
 
     assert_selector :testid, "file-command-copy", text: "Copied"
     assert_selector :testid, "file-command-copy-status", text: "Copied", visible: :all
     # #confirm sets the button and the status in one tick and restores both after 2 s; a retrying wait would outlast
     # that restore and hide a wrong confirmation of the published command, so these checks read the state once.
-    assert_selector :testid, "import-copy", text: "Copy", exact_text: true, wait: 0
+    assert_selector :testid, "import-copy", text: "Copy command", exact_text: true, wait: 0
     assert_selector :testid, "import-copy-status", text: "", exact_text: true, visible: :all, wait: 0
   end
 
