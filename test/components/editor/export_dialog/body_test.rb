@@ -97,22 +97,44 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert_nil html.at_css("[data-testid=import-command]")
   end
 
-  test "on a draft the CSS download is the filled button and Publish is outline" do
+  test "on a draft Publish is the filled button and both downloads are outline" do
     html = render_body(themes(:zinc))
 
-    assert_equal "default", variant_of(html, "download-css")
-    assert_equal "outline", variant_of(html, "export-publish")
+    assert_equal "default", variant_of(html, "export-publish")
+    assert_equal "outline", variant_of(html, "download-css")
     assert_equal "outline", variant_of(html, "download-json")
   end
 
-  test "a draft's CSS download carries every utility of the outline variant, applied once the file's command shows" do
-    classes = render_body(themes(:zinc)).at_css("[data-testid=download-css]")["class"].split
+  test "just after unpublishing Publish is the filled button too, and the dialog still starts on the CSS download" do
+    html = render_stopped(themes(:zinc))
+
+    assert_equal "default", variant_of(html, "export-publish")
+    assert_equal "outline", variant_of(html, "download-css")
+    assert_equal [ "download-css" ], start_testids(html)
+  end
+
+  test "a draft's Publish carries every utility of the outline variant, applied once the file's command shows" do
+    classes = render_body(themes(:zinc)).at_css("[data-testid=export-publish]")["class"].split
     shown = "group-has-[[data-download-next]:not([hidden])]/downloads:"
 
     Chadcn::Button::VARIANTS.fetch("outline").split.each do |utility|
       dark = utility[/\Adark:/]
 
       assert_includes classes, "#{dark}#{shown}#{utility.delete_prefix(dark.to_s)}"
+    end
+  end
+
+  test "Publish and the file's command share the group that hands the fill over" do
+    html = render_body(themes(:zinc))
+    group = html.at_css("[data-testid=export-publish]").ancestors.find { |node| node["class"].to_s.split.include?("group/downloads") }
+
+    assert group, "Publish sits outside the downloads group"
+    assert group.at_css("[data-testid=download-next]")
+  end
+
+  test "the CSS download no longer carries the fill hand-over" do
+    [ :zinc, :slate ].each do |name|
+      assert_no_match(/group-has-/, render_body(themes(name)).at_css("[data-testid=download-css]")["class"])
     end
   end
 

@@ -246,32 +246,32 @@ class ExportsTest < ApplicationSystemTestCase
     assert_selector :testid, "import-copy-status", text: "", exact_text: true, visible: :all, wait: 0
   end
 
-  test "on a draft the fill moves from the CSS download to the file command's Copy, and is back on reopening" do
+  test "on a draft the fill moves from Publish to the file command's Copy, and is back on reopening" do
     visit edit_theme_path(themes(:zinc))
     click_on "Export"
     primary = token_background("bg-primary")
 
     # Colours transition, so a button's computed look is awaited in an `assert_selector` filter block, which retries until it
     # matches. A clicked button keeps the pointer, and its hover fill also differs from primary, so the pointer is moved off
-    # first and the button has to settle on the whole look of the outline sibling that was never hovered.
-    assert_selector(:testid, "download-css") { |button| background_of(button) == primary }
-    assert_selector(:testid, "export-publish") { |button| background_of(button) != primary }
+    # first and a button has to settle on the whole look of the outline sibling that was never hovered.
+    assert_selector(:testid, "export-publish") { |button| background_of(button) == primary }
+    assert_selector(:testid, "download-css") { |button| background_of(button) != primary }
 
     find(:testid, "download-css").click
     find(:testid, "file-command").hover
 
     assert_selector(:testid, "file-command-copy") { |button| background_of(button) == primary }
+    assert_looks_outline "export-publish"
     assert_looks_outline "download-css"
-    assert_selector(:testid, "export-publish") { |button| background_of(button) != primary }
     send_keys :escape
 
     assert_no_selector :testid, "export-panel"
     click_on "Export"
 
-    assert_selector(:testid, "download-css") { |button| background_of(button) == primary }
+    assert_selector(:testid, "export-publish") { |button| background_of(button) == primary }
   end
 
-  test "in dark mode a draft's used CSS download settles on the dark outline look" do
+  test "in dark mode a draft's Publish settles on the dark outline look once the file's command shows" do
     visit edit_theme_path(themes(:zinc))
     choose_appearance "dark"
 
@@ -280,13 +280,13 @@ class ExportsTest < ApplicationSystemTestCase
     click_on "Export"
     primary = token_background("bg-primary")
 
-    assert_selector(:testid, "download-css") { |button| background_of(button) == primary }
+    assert_selector(:testid, "export-publish") { |button| background_of(button) == primary }
 
     find(:testid, "download-css").click
     find(:testid, "file-command").hover
 
     assert_selector(:testid, "file-command-copy") { |button| background_of(button) == primary }
-    assert_looks_outline "download-css"
+    assert_looks_outline "export-publish"
   end
 
   test "on a published theme the one filled button stays the import command's Copy through a download" do
