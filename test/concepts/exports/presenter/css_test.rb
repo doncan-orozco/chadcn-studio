@@ -34,20 +34,32 @@ class Exports::Presenter::CssTest < ActiveSupport::TestCase
     assert_equal %(bin/rails "theme:import[#{URL}]"), export.import_command
   end
 
-  test "it says where a downloaded file goes and offers the import command only once published" do
+  test "the file's command imports from the placeholder path, and its lead names no command" do
     draft = Exports::Presenter::Css.new(themes(:zinc), base_url: BASE)
-    published = Exports::Presenter::Css.new(themes(:slate), base_url: BASE)
 
     assert_equal %(bin/rails "theme:import[path/to/theme.css]"), draft.file_import_command
     assert_includes draft.run_lead, "In your app's folder"
     assert_not_includes draft.run_lead, "theme:import"
-    assert_includes draft.path_note, "Replace path/to/theme.css with the file's full path"
-    assert_includes draft.path_note, "or its path from your app's folder"
-    assert_includes draft.path_note, "~ is not expanded"
-    assert_includes draft.path_note, "app/assets/tailwind/theme/theme.css"
-    assert_includes draft.path_note, "keeps the rest"
-    assert_nil draft.import_alternative
-    assert_includes published.import_alternative, "in your app's folder"
+  end
+
+  test "the path note is one short sentence that names the placeholder and says no tilde" do
+    note = Exports::Presenter::Css.new(themes(:zinc), base_url: BASE).path_note
+
+    assert_equal "Replace path/to/theme.css with the file's full path, without ~.", note
+    assert_operator note.length, :<=, 70
+    assert_equal 1, note.scan(/[.!?](?:\s|\z)/).size
+  end
+
+  test "only a published theme offers to skip the file, with one line saying how" do
+    draft = Exports::Presenter::Css.new(themes(:zinc), base_url: BASE)
+    published = Exports::Presenter::Css.new(themes(:slate), base_url: BASE)
+
+    assert_nil draft.skip_label
+    assert_nil draft.skip_note
+    assert_equal "Or skip the file", published.skip_label
+    assert_includes published.skip_note, "import command below"
+    assert_includes published.skip_note, "public link"
+    assert_not_includes published.skip_note, "\n"
   end
 
   test "it names the public link and its Copy apart from the import command's" do

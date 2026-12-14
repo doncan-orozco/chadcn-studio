@@ -128,12 +128,12 @@ class ExportsTest < ApplicationSystemTestCase
     assert_no_selector :testid, "download-next"
     link.click
 
-    assert_selector :testid, "download-next", text: "app/assets/tailwind/theme/theme.css"
+    assert_selector :testid, "download-next", text: "Replace path/to/theme.css"
     assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
-    find(:testid, "import-copy").click
+    find(:testid, "file-command-copy").click
 
-    assert_selector :testid, "import-copy", text: "Copied"
-    assert_selector :testid, "import-copy", text: "Copy command", exact_text: true, wait: 5
+    assert_selector :testid, "file-command-copy", text: "Copied"
+    assert_selector :testid, "file-command-copy", text: "Copy command", exact_text: true, wait: 5
     assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
   end
 
@@ -174,7 +174,8 @@ class ExportsTest < ApplicationSystemTestCase
 
     assert_current_path root_path
     assert_selector :testid, "download-css-status", text: "Downloaded theme.css"
-    assert_match(%r{/t/slate\.css\]"\z}, find(:testid, "import-command").text)
+    assert_selector :testid, "file-command", text: %(bin/rails "theme:import[path/to/theme.css]")
+    assert_no_selector :testid, "import-command"
   end
 
   test "home's row follows publishing and unpublishing in its dialog" do
@@ -235,7 +236,8 @@ class ExportsTest < ApplicationSystemTestCase
     click_on "Export"
     find(:testid, "download-css").click
 
-    # Two buttons are named "Copy command" here, each in its own labelled group.
+    # The published command sits behind "Or skip the file" after a download: opened first, so both buttons are on screen.
+    find(:testid, "download-next").find("summary", text: "Or skip the file").click
     find(:testid, "file-command-copy").click
 
     assert_selector :testid, "file-command-copy", text: "Copied"
@@ -289,7 +291,7 @@ class ExportsTest < ApplicationSystemTestCase
     assert_looks_outline "export-publish"
   end
 
-  test "on a published theme the one filled button stays the import command's Copy through a download" do
+  test "on a published theme a download leaves one command and one filled Copy, and the public link waits behind Or skip the file" do
     visit edit_theme_path(themes(:slate))
     click_on "Export"
     primary = token_background("bg-primary")
@@ -299,10 +301,54 @@ class ExportsTest < ApplicationSystemTestCase
     find(:testid, "download-css").click
     find(:testid, "file-command").hover
 
-    assert_selector(:testid, "file-command-copy") { |button| background_of(button) != primary }
+    assert_no_selector :testid, "import-command"
+    assert_no_selector :testid, "public-link"
+    assert_selector :testid, "file-command-copy", count: 1
+    assert_selector :button, "Copy command", count: 1
+    assert_selector(:testid, "file-command-copy") { |button| background_of(button) == primary }
     assert_looks_outline "download-css"
     assert_selector(:testid, "download-json") { |button| background_of(button) != primary }
+
+    find(:testid, "download-next").find("summary", text: "Or skip the file").click
+    find(:testid, "file-command").hover
+
+    assert_selector :testid, "import-command"
+    assert_selector :testid, "public-link"
+    assert_selector(:testid, "file-command-copy") { |button| background_of(button) == primary }
+    assert_looks_outline "import-copy"
+    send_keys :escape
+
+    assert_no_selector :testid, "export-panel"
+    click_on "Export"
+
+    assert_selector :testid, "import-command"
     assert_selector(:testid, "import-copy") { |button| background_of(button) == primary }
+  end
+
+  test "on a published theme the keyboard opens Or skip the file and reaches the public link" do
+    visit edit_theme_path(themes(:slate))
+    click_on "Export"
+    find(:testid, "download-css").click
+
+    find(:testid, "file-command-copy").send_keys(:tab)
+
+    assert_selector "summary", text: "Or skip the file", focused: true
+    send_keys :enter
+
+    assert_selector :testid, "public-link"
+    send_keys :tab
+
+    assert_selector :testid, "public-link-copy", focused: true
+  end
+
+  test "after a download the path note fits on one line" do
+    visit edit_theme_path(themes(:slate))
+    click_on "Export"
+    find(:testid, "download-css").click
+    note = find(:testid, "path-note")
+    lines = note.evaluate_script("this.getBoundingClientRect().height / parseFloat(getComputedStyle(this).lineHeight)")
+
+    assert_in_delta 1.0, lines, 0.1
   end
 
   test "a draft's dialog opens from the editor on the CSS download, so a stray Enter downloads and never publishes" do

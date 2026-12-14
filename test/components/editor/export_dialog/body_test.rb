@@ -1,12 +1,25 @@
 require "test_helper"
 
 class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
+  # The view's fold, written once: hidden while a download's block shows and its skip disclosure is closed.
+  FOLDED_UNTIL_SKIP = "group-has-[[data-download-next]:not([hidden])_[data-skip-file]:not([open])]/downloads:hidden".freeze
+
   def render_body(theme)
     sharing = Exports::Presenter::Sharing.new(theme, base_url: "https://studio.test")
     Nokogiri::HTML.fragment(ApplicationController.render(Components::Editor::ExportDialog::Body.new(presenter: sharing), layout: false))
   end
 
   def variant_of(html, testid) = html.at_css("[data-testid=#{testid}]")["data-variant"]
+
+  def yielded_to_outline?(node)
+    classes = node["class"].split
+    after_download_prefix = "group-has-[[data-download-next]:not([hidden])]/downloads:"
+
+    Chadcn::Button::VARIANTS.fetch("outline").split.all? do |utility|
+      dark_prefix = utility[/\Adark:/].to_s
+      classes.include?("#{dark_prefix}#{after_download_prefix}#{utility.delete_prefix(dark_prefix)}")
+    end
+  end
 
   def start_testids(html) = html.css("[data-export-start]").map { |node| node["data-testid"] }
 
@@ -59,11 +72,50 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     draft = render_body(themes(:zinc)).at_css("[data-testid=download-next]")
 
     assert published.key?("hidden")
-    assert_includes published.text, "app/assets/tailwind/theme/theme.css"
-    assert_includes published.text, "in your app's folder"
+    assert_includes published.text, "In your app's folder"
+    assert_includes published.text, "Replace path/to/theme.css"
     assert draft.key?("hidden")
-    assert_includes draft.text, "app/assets/tailwind/theme/theme.css"
-    assert_not_includes draft.text, "import command below"
+    assert_includes draft.text, "Replace path/to/theme.css"
+    assert_no_match(/import command below/, draft.text)
+  end
+
+  test "after a download one line says which path to replace and that ~ is not expanded" do
+    assert_equal "Replace path/to/theme.css with the file's full path, without ~.", render_body(themes(:slate)).at_css("[data-testid=path-note]").text
+  end
+
+  test "only a published theme folds the public link away behind Or skip the file, inside the revealed block" do
+    details = render_body(themes(:slate)).at_css("[data-testid=download-next] details[data-skip-file]")
+
+    assert details, "no skip disclosure inside the revealed block"
+    assert_equal "Or skip the file", details.at_css("summary").text.strip
+    assert_not details.key?("open")
+    assert_includes details.text, "import command below"
+  end
+
+  test "the skip disclosure's summary shows on keyboard focus what it shows on hover, with the theme's focus ring" do
+    utilities = render_body(themes(:slate)).at_css("details[data-skip-file] summary")["class"].split
+    hover_effects = utilities.filter_map { |utility| utility.delete_prefix("hover:") if utility.start_with?("hover:") }
+
+    assert_not_empty hover_effects
+    hover_effects.each { |effect| assert_includes utilities, "focus-visible:#{effect}", "hover:#{effect} has no keyboard twin" }
+    assert_includes utilities, "focus-visible:ring-ring/50"
+  end
+
+  test "after a download the public link and its command fold away together until Or skip the file is opened" do
+    wrapper = render_body(themes(:slate)).at_css("[data-testid=public-import]")
+
+    assert wrapper.at_css("[data-testid=public-link]")
+    assert wrapper.at_css("[data-testid=import-command]")
+    assert_includes wrapper["class"].split, FOLDED_UNTIL_SKIP
+    assert wrapper.ancestors.any? { |node| node["class"].to_s.split.include?("group/downloads") }, "the wrapper sits outside the downloads group"
+    assert_not wrapper.ancestors.any? { |node| node["data-testid"] == "download-next" }
+  end
+
+  test "a draft has neither the skip disclosure nor the public wrapper" do
+    html = render_body(themes(:zinc))
+
+    assert_nil html.at_css("[data-testid=public-import]")
+    assert_nil html.at_css("[data-skip-file]")
   end
 
   test "a published theme shows a Published badge and an Unpublish form for the dialog" do
@@ -114,14 +166,11 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
   end
 
   test "a draft's Publish carries every utility of the outline variant, applied once the file's command shows" do
-    classes = render_body(themes(:zinc)).at_css("[data-testid=export-publish]")["class"].split
-    shown = "group-has-[[data-download-next]:not([hidden])]/downloads:"
+    assert yielded_to_outline?(render_body(themes(:zinc)).at_css("[data-testid=export-publish]"))
+  end
 
-    Chadcn::Button::VARIANTS.fetch("outline").split.each do |utility|
-      dark = utility[/\Adark:/]
-
-      assert_includes classes, "#{dark}#{shown}#{utility.delete_prefix(dark.to_s)}"
-    end
+  test "on a published theme the import command's Copy carries every utility of the outline variant too" do
+    assert yielded_to_outline?(render_body(themes(:slate)).at_css("[data-testid=import-copy]"))
   end
 
   test "Publish and the file's command share the group that hands the fill over" do
@@ -138,13 +187,13 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     end
   end
 
-  test "on a published theme the import command's Copy is the filled button and both downloads are outline" do
+  test "on a published theme the import command's Copy and the file command's Copy are filled, and both downloads are outline" do
     html = render_body(themes(:slate))
 
     assert_equal "default", variant_of(html, "import-copy")
     assert_equal "outline", variant_of(html, "download-css")
     assert_equal "outline", variant_of(html, "download-json")
-    assert_equal "outline", variant_of(html, "file-command-copy")
+    assert_equal "default", variant_of(html, "file-command-copy")
   end
 
   test "on a draft the file command's Copy, hidden until a download, is filled for when it appears" do
