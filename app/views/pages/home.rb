@@ -20,12 +20,9 @@ class Views::Pages::Home < Views::Base
 
   # Right under the intro, whatever the list length: Create theme is the one default button; the header nav carries the browsing.
   def actions
-    div(class: "space-y-3") do
-      div(class: "flex flex-wrap items-center gap-3") do
-        render Chadcn::Button.new(as_child: :a, href: new_theme_path) { "Create theme" }
-        render Components::Editor::DescribeLink.new if @presenter.describable?
-      end
-      render Components::Shared::SetupNote.new(text: @presenter.setup_note, muted: true)
+    div(class: "flex flex-wrap items-center gap-3") do
+      render Chadcn::Button.new(as_child: :a, href: new_theme_path) { "Create theme" }
+      render Components::Editor::DescribeLink.new if @presenter.describable?
     end
   end
 

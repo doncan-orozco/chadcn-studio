@@ -3,15 +3,12 @@ require "test_helper"
 class Views::Pages::HomeTest < ActiveSupport::TestCase
   BASE = "https://studio.test".freeze
 
-  test "a studio that cannot generate puts one muted line right under Create theme and no way to describe" do
+  test "a studio that cannot generate offers Create theme alone: no setup line and no way to describe" do
     page = render_home(configured: false)
 
     assert_equal "Create theme", page.at_css("a[href='/themes/new']").text.strip
-    note = page.at_css("a[href='/themes/new']").parent.next_element
-
-    assert_equal "setup-note", note["data-testid"]
-    assert_includes note["class"].split, "text-muted-foreground"
-    assert_equal "Describing a theme is not set up in this studio.", note.text.strip
+    assert_empty page.css("[data-testid=setup-note]")
+    assert_no_match(/not set up/i, page.text)
     assert_nil page.at_css("#generation-prompt, [data-testid=generate]")
     assert_empty page.css("a").select { |link| link.text.strip == "Describe a theme" }
   end

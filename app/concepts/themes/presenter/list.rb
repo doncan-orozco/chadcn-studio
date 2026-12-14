@@ -22,11 +22,6 @@ class Themes::Presenter::List
 
   def describable? = @configured
 
-  # The one short line a studio that cannot generate says where describing would be offered; nothing when it can.
-  def setup_note
-    Generations::Presenter::Status.setup_summary unless describable?
-  end
-
   def intro = describable? ? "Pick a color, or describe a theme, and get a whole shadcn theme." : "Pick a color and get a whole shadcn theme."
 
   def title = "All themes"
