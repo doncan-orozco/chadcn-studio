@@ -198,6 +198,14 @@ class Components::Editor::ExportDialog::BodyTest < ActiveSupport::TestCase
     assert html.at_css("[data-testid=public-link-copy-status][role=status]")
   end
 
+  test "the import command's Copy says what it copies, like the file command's, beside Copy link" do
+    html = render_body(themes(:slate))
+
+    assert_equal "Copy command", html.at_css("[data-testid=import-copy]").text.strip
+    assert_equal "Copy command", html.at_css("[data-testid=file-command-copy]").text.strip
+    assert_equal "Copy link", html.at_css("[data-testid=public-link-copy]").text.strip
+  end
+
   test "the public link copies within its own scope, never a command" do
     html = render_body(themes(:slate))
     scope = html.at_css("[data-testid=public-link]").ancestors.find { |node| node["data-controller"] == "editor--export" }
