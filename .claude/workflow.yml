@@ -13,6 +13,10 @@ stack: >
   rake/capybara, Brakeman, strong_migrations. ONE repository. No Pundit and no authentication in v1; no i18n (English
   only, plain strings are fine). Every surface renders from theme tokens: hardcoded palette classes or literal colors
   outside the theme file are defects (PALETTE_LEAKS).
+  Per-worktree test environment: every checkout has its own SQLite files under `storage/` and system tests start their
+  own server on a free port, so worktrees run their gates at the same time. Per-worktree setup: `bin/setup --skip-server`.
+  A dev server for a UX walk starts on a free port of its own (`bin/rails server -p <port>`), never on the main
+  checkout's 3000.
 
 repos:
   - id: app
